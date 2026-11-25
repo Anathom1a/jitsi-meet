@@ -20,6 +20,18 @@ import { generateRoomName, sanitizeRoomName } from "@/lib/meet";
 import { requestPasswordReset, resetPassword } from "@/lib/passwordReset";
 import { getRoomByUser, releaseRoom, saveRoom } from "@/lib/personalRooms";
 import { cancelScheduledMeeting, rotateFeedToken, scheduleMeeting } from "@/lib/schedule";
+import {
+  acceptInvite,
+  createTeam,
+  deleteTeam,
+  inviteMember,
+  leaveTeam,
+  removeMember,
+  renameTeam,
+  revokeInvite,
+  TEAM_SEATS,
+  type TeamError,
+} from "@/lib/teams";
 import { endSession, getCurrentUser, startSession } from "@/lib/session";
 import { handleUpdate } from "@/lib/telegram/bot";
 import { getTelegram } from "@/lib/telegram/client";
@@ -67,11 +79,12 @@ async function clientIp(): Promise<string | null> {
   return ip && ip.length <= 45 && /^[0-9a-fA-F.:]+$/.test(ip) ? ip : null;
 }
 
-/** После входа: на встречу из Jitsi (?room=) или в кабинет. Другие адреса не принимаем. */
-function afterLogin(roomInput: FormDataEntryValue | null): never {
+/** После входа: на встречу из Jitsi (?room=), к приглашению в команду (?team=) или в кабинет. */
+function afterLogin(roomInput: FormDataEntryValue | null, teamInput: FormDataEntryValue | null = null): never {
   const room = typeof roomInput === "string" ? sanitizeRoomName(roomInput) : null;
+  const team = typeof teamInput === "string" && /^[A-Za-z0-9_-]{32}$/.test(teamInput) ? teamInput : null;
 
-  redirect(room ? `/meet/${room}` : "/account");
+  redirect(room ? `/meet/${room}` : team ? `/team/join?token=${team}` : "/account");
 }
 
 export async function register(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
@@ -92,7 +105,7 @@ export async function register(_prev: FormState | undefined, formData: FormData)
     console.error("verification email failed", error);
   }
   await startSession(user.id);
-  afterLogin(formData.get("room"));
+  afterLogin(formData.get("room"), formData.get("team"));
 }
 
 export async function login(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
@@ -117,7 +130,7 @@ export async function login(_prev: FormState | undefined, formData: FormData): P
     return { error: "Неверный email или пароль" };
   }
   await startSession(user.id);
-  afterLogin(formData.get("room"));
+  afterLogin(formData.get("room"), formData.get("team"));
 }
 
 export async function forgotPassword(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
@@ -491,6 +504,86 @@ export async function rotateFeedAction(): Promise<FeedFormState> {
   const token = await rotateFeedToken(await getDb(), user.id);
 
   return { url: `${getConfig().appUrl}/api/calendar/${token}.ics` };
+}
+
+const TEAM_ERRORS: Record<TeamError, string> = {
+  plan_required: "Команду можно создать на собственном тарифе «Бизнес».",
+  already_in_team: "Вы уже состоите в команде. Сначала выйдите из неё.",
+  not_owner: "Управлять командой может только её владелец.",
+  seats: `В команде не больше ${TEAM_SEATS} мест, включая ожидающие приглашения.`,
+  already_member: "Этот человек уже в команде.",
+  invalid_invite: "Приглашение устарело, отозвано или уже принято.",
+  wrong_email: "Приглашение отправлено на другой email. Войдите в аккаунт с этим адресом.",
+  name: "Укажите название команды.",
+  email: "Проверьте email.",
+};
+
+export async function createTeamAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const result = await createTeam(await getDb(), getConfig(), user, String(formData.get("name") ?? ""));
+
+  if ("error" in result) {
+    return { error: TEAM_ERRORS[result.error] };
+  }
+  redirect("/account/team");
+}
+
+export async function inviteMemberAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const email = String(formData.get("email") ?? "");
+  const result = await inviteMember(await getDb(), getConfig(), tryGetMailer(), user, email);
+
+  if ("error" in result) {
+    return { error: TEAM_ERRORS[result.error] };
+  }
+
+  return { done: `Приглашение отправлено на ${email.trim().toLowerCase()}.` };
+}
+
+export async function renameTeamAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+
+  await renameTeam(await getDb(), user, String(formData.get("name") ?? ""));
+  redirect("/account/team");
+}
+
+export async function revokeInviteAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+
+  await revokeInvite(await getDb(), user, String(formData.get("id") ?? ""));
+  redirect("/account/team");
+}
+
+export async function removeMemberAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+
+  await removeMember(await getDb(), user, String(formData.get("id") ?? ""));
+  redirect("/account/team");
+}
+
+export async function leaveTeamAction(): Promise<void> {
+  const user = await requireUser();
+
+  await leaveTeam(await getDb(), user);
+  redirect("/account?notice=team-left");
+}
+
+export async function deleteTeamAction(): Promise<void> {
+  const user = await requireUser();
+
+  await deleteTeam(await getDb(), user);
+  redirect("/account?notice=team-deleted");
+}
+
+export async function acceptInviteAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const token = String(formData.get("token") ?? "");
+  const result = await acceptInvite(await getDb(), user, token);
+
+  if ("error" in result) {
+    redirect(`/team/join?token=${encodeURIComponent(token)}&error=${result.error}`);
+  }
+  redirect("/account?notice=team-joined");
 }
 
 /** Только для заглушки оплаты в разработке. */

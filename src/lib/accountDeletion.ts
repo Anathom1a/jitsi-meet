@@ -33,6 +33,9 @@ export async function deleteAccount(
   await db.query("DELETE FROM subscriptions WHERE user_id = $1", [user.id]);
   await db.query("DELETE FROM personal_rooms WHERE user_id = $1", [user.id]);
   await eraseUserMeetingData(db, user.id);
+  // Своя команда удаляется (участники возвращаются на свои тарифы), членство в чужой снимается.
+  await db.query("DELETE FROM teams WHERE owner_user_id = $1", [user.id]);
+  await db.query("DELETE FROM team_members WHERE user_id = $1", [user.id]);
   await db.query("DELETE FROM scheduled_meetings WHERE user_id = $1", [user.id]);
   await db.query("DELETE FROM calendar_feeds WHERE user_id = $1", [user.id]);
   await db.query("DELETE FROM api_keys WHERE user_id = $1", [user.id]);

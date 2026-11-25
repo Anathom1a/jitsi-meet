@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { isUserDeleted } from "./accountDeletion";
 import type { AppConfig } from "./config";
 import type { Db } from "./db";
-import { getPlan, isPaid, isPlanId, type Plan, type PlanId } from "./plans";
+import { getPlan, isPaid, isPlanId, type Plan, PLAN_ORDER, type PlanId } from "./plans";
 import { DAY_MS, effectivePlanId, nextPeriodEnd, type Subscription } from "./subscription";
 import type { Mailer } from "./mailer";
 import { paymentSucceededMail, renewalFailedMail, sendSafely } from "./notifications";
@@ -26,7 +26,14 @@ export interface Account {
   planId: PlanId;
   plan: Plan;
   inGracePeriod: boolean;
+  /** Команда пользователя (если состоит). */
+  team: { id: string; name: string; role: "owner" | "member" } | null;
+  /** Тариф получен от команды, а не из собственной подписки. */
+  viaTeam: boolean;
 }
+
+/** Тарифы владельца, которые распространяются на участников команды. */
+export const TEAM_PLANS: PlanId[] = [ "business" ];
 
 export class BillingError extends Error {
   constructor(
@@ -52,11 +59,28 @@ export async function getSubscription(db: Db, userId: string): Promise<Subscript
 
 export async function getAccount(db: Db, config: AppConfig, userId: string, now = new Date()): Promise<Account> {
   const subscription = await getSubscription(db, userId);
-  const planId = effectivePlanId(subscription, now, config.graceDays);
-  const inGracePeriod =
-    subscription !== null && planId !== "free" && now.getTime() >= subscription.current_period_end.getTime();
+  const ownPlanId = effectivePlanId(subscription, now, config.graceDays);
+  const membership = await db.query<{ id: string; name: string; role: "owner" | "member"; owner: string }>(
+    `SELECT t.id::text AS id, t.name, m.role, t.owner_user_id::text AS owner
+       FROM team_members m JOIN teams t ON t.id = m.team_id WHERE m.user_id = $1`,
+    [userId],
+  );
+  const team = membership[0] ? { id: membership[0].id, name: membership[0].name, role: membership[0].role } : null;
+  let planId = ownPlanId;
+  let viaTeam = false;
 
-  return { subscription, planId, plan: getPlan(planId), inGracePeriod };
+  if (membership[0] && membership[0].role === "member") {
+    const teamPlanId = effectivePlanId(await getSubscription(db, membership[0].owner), now, config.graceDays);
+
+    if (TEAM_PLANS.includes(teamPlanId) && PLAN_ORDER.indexOf(teamPlanId) > PLAN_ORDER.indexOf(ownPlanId)) {
+      planId = teamPlanId;
+      viaTeam = true;
+    }
+  }
+  const inGracePeriod = !viaTeam
+    && subscription !== null && planId !== "free" && now.getTime() >= subscription.current_period_end.getTime();
+
+  return { subscription, planId, plan: getPlan(planId), inGracePeriod, team, viaTeam };
 }
 
 export async function listPayments(db: Db, userId: string, limit = 20): Promise<PaymentRow[]> {

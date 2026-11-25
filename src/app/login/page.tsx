@@ -15,10 +15,11 @@ export default async function LoginPage({
 }) {
   const params = await searchParams;
   const room = typeof params.room === "string" ? (sanitizeRoomName(params.room) ?? undefined) : undefined;
+  const team = typeof params.team === "string" && /^[A-Za-z0-9_-]{32}$/.test(params.team) ? params.team : undefined;
 
   if (await getCurrentUser()) {
-    redirect(room ? `/meet/${room}` : "/account");
+    redirect(room ? `/meet/${room}` : team ? `/team/join?token=${team}` : "/account");
   }
 
-  return <AuthForm mode="login" room={room} consentUrl={getConfig().consentUrl} privacyUrl={getConfig().privacyUrl} />;
+  return <AuthForm mode="login" room={room} team={team} consentUrl={getConfig().consentUrl} privacyUrl={getConfig().privacyUrl} />;
 }

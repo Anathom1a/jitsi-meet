@@ -12,11 +12,14 @@ function FieldError({ errors }: { errors?: string[] }) {
 export function AuthForm({
   mode,
   room,
+  team,
   consentUrl,
   privacyUrl,
 }: {
   mode: "login" | "register";
   room?: string;
+  /** Токен приглашения в команду — после входа ведём к его принятию. */
+  team?: string;
   consentUrl: string;
   privacyUrl: string;
 }) {
@@ -25,7 +28,11 @@ export function AuthForm({
     undefined,
   );
   const errors = state?.fieldErrors ?? {};
-  const roomQuery = room ? `?room=${encodeURIComponent(room)}` : "";
+  const roomQuery = room
+    ? `?room=${encodeURIComponent(room)}`
+    : team
+      ? `?team=${encodeURIComponent(team)}`
+      : "";
 
   return (
     <div className="card auth">
@@ -34,6 +41,7 @@ export function AuthForm({
       {state?.error ? <div className="alert">{state.error}</div> : null}
       <form action={action} noValidate>
         {room ? <input type="hidden" name="room" value={room} /> : null}
+        {team ? <input type="hidden" name="team" value={team} /> : null}
         {mode === "register" ? (
           <div className="field">
             <label htmlFor="name">Имя</label>

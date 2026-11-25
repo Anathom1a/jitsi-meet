@@ -37,6 +37,9 @@ const NOTICES: Record<string, string> = {
   "verify-sent": "Письмо со ссылкой отправлено. Проверьте почту и папку «Спам».",
   "room-released": "Постоянная комната освобождена.",
   "telegram-unlinked": "Telegram отвязан.",
+  "team-joined": "Вы присоединились к команде.",
+  "team-left": "Вы вышли из команды.",
+  "team-deleted": "Команда удалена.",
 };
 
 const PAYMENT_STATUS: Record<string, string> = {
@@ -64,7 +67,8 @@ export default async function AccountPage({
   const notice = typeof params.notice === "string" ? NOTICES[params.notice] : undefined;
   const config = getConfig();
   const db = await getDb();
-  const { subscription, plan, planId, inGracePeriod } = await getAccount(db, config, user.id);
+  const account = await getAccount(db, config, user.id);
+  const { subscription, plan, planId, inGracePeriod } = account;
   const payments = await listPayments(db, user.id);
   const hasPaidPeriod = subscription !== null && planId !== "free";
   const personalRoom = await getRoomByUser(db, user.id);
@@ -111,7 +115,9 @@ export default async function AccountPage({
             {plan.maxParticipants ? `До ${plan.maxParticipants} участников` : "Без ограничения участников"} ·{" "}
             {plan.maxDurationMin ? `встреча до ${plan.maxDurationMin} минут` : "без ограничения по времени"}
           </p>
-          {hasPaidPeriod && subscription ? (
+          {account.viaTeam && account.team ? (
+            <p>Тариф «{plan.name}» предоставлен командой «{account.team.name}».</p>
+          ) : hasPaidPeriod && subscription ? (
             <>
               {inGracePeriod ? (
                 <p>
@@ -170,6 +176,20 @@ export default async function AccountPage({
             Личный адрес вида {meetHost}/ivanov с залом ожидания и паролем — на тарифах «Про» и «Бизнес».
           </p>
         )}
+      </section>
+
+      <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
+        <span>
+          <b>Команда</b>
+          <span className="muted">
+            {account.team
+              ? ` — «${account.team.name}»${account.viaTeam ? ", тариф «Бизнес» от команды" : ""}.`
+              : " — одна подписка «Бизнес» на сотрудников, приглашения по email."}
+          </span>
+        </span>
+        <a href="/account/team" className="btn btn-secondary">
+          {account.team ? "Управлять" : "Создать команду"}
+        </a>
       </section>
 
       <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
