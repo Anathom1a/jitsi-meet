@@ -39,12 +39,14 @@
   "exp": 1767225600,
   "context": {
     "user": { "id": "u_123", "name": "Иван Петров", "email": "ivan@example.ru", "moderator": true },
-    "features": { "recording": true, "livestreaming": false, "transcription": false },
+    "features": { "recording": "true", "livestreaming": "false", "transcription": "false", "hd": "true" },
     "plan": { "name": "pro", "max_participants": 100, "max_duration_min": 0 }
   }
 }
 ```
 
+- `context.features.hd = "true"` включает видео 1080p и демонстрацию экрана до 30 кадров/с (модуль
+  `react/features/premium-quality`); без него — стандартные 720p и 5 кадров/с.
 - `context.features` включает или скрывает кнопки записи и трансляций
   (в `custom-config.js` стоит `enableFeaturesBasedOnToken = true`).
 - `context.plan` читает модуль `mod_chusoft_plan_limits`: лимит участников и длительности,

@@ -34,6 +34,8 @@ git log --oneline master..chusoft
 | Заголовок, мета-теги, PWA | `title.html`, `manifest.json`, `static/secondScreen.html` |
 | Логотип и иконки (временные) | `images/favicon.svg`, `images/watermark.svg`, `images/*.png`, `static/pwa/icons/*` |
 | Заголовок окна второго экрана | `react/features/multi-screen/functions.web.ts` |
+| Качество по тарифу: 1080p камера и экран до 30 кадров/с, если в JWT `features.hd = "true"` | `react/features/premium-quality/` (новый модуль), подключение в `react/features/app/middlewares.any.ts` |
+| Качество нельзя поднять через адрес ссылки (`#config.resolution=…`) | `react/features/base/config/configWhitelist.ts` |
 
 ## Каталог `chusoft/`
 
