@@ -8,13 +8,14 @@ import { BillingError, setAutoRenew, startCheckout } from "@/lib/billing";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { getGateway } from "@/lib/gateway";
+import { requestEmailChange } from "@/lib/emailChange";
 import { sendVerificationEmail } from "@/lib/emailVerification";
 import { checkLoginAllowed, formatRetryAfter, recordLoginAttempt } from "@/lib/loginThrottle";
 import { getMailer } from "@/lib/mailer";
 import { generateRoomName, sanitizeRoomName } from "@/lib/meet";
 import { requestPasswordReset, resetPassword } from "@/lib/passwordReset";
 import { endSession, getCurrentUser, startSession } from "@/lib/session";
-import { createUser, verifyCredentials } from "@/lib/users";
+import { createUser, verifyCredentials, verifyPassword } from "@/lib/users";
 import { EmailSchema, PasswordSchema } from "@/lib/validation";
 import type { MockGateway } from "@/lib/yookassa";
 
@@ -141,6 +142,56 @@ export async function applyPasswordReset(_prev: FormState | undefined, formData:
   }
   await startSession(userId);
   redirect("/account?notice=password");
+}
+
+const ChangeEmailSchema = z.object({
+  email: EmailSchema,
+  password: z.string().min(1, { error: "Введите текущий пароль" }),
+});
+
+const CHANGE_EMAIL_ERRORS: Record<string, string> = {
+  same: "Это ваш текущий email.",
+  taken: "Этот email уже используется другим аккаунтом.",
+  "rate-limited": "Слишком много запросов на смену email. Попробуйте через час.",
+};
+
+export async function changeEmail(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const parsed = ChangeEmailSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+  const db = await getDb();
+  // Неверный пароль здесь учитывается в том же лимите, что и при входе.
+  const key = { email: user.email, ip: await clientIp() };
+  const check = await checkLoginAllowed(db, key);
+
+  if (!check.allowed) {
+    return { error: `Слишком много неудачных попыток. Попробуйте через ${formatRetryAfter(check.retryAfterSec)}.` };
+  }
+  const passwordOk = await verifyPassword(db, user.id, parsed.data.password);
+
+  await recordLoginAttempt(db, { ...key, success: passwordOk });
+  if (!passwordOk) {
+    return { fieldErrors: { password: ["Неверный пароль"] } };
+  }
+  let result: Awaited<ReturnType<typeof requestEmailChange>>;
+
+  try {
+    result = await requestEmailChange(db, getMailer(), getConfig(), user, parsed.data.email);
+  } catch (error) {
+    console.error("email change request failed", error);
+
+    return { error: "Не удалось отправить письмо. Попробуйте ещё раз чуть позже." };
+  }
+  if (result !== "sent") {
+    return result === "taken" ? { fieldErrors: { email: [CHANGE_EMAIL_ERRORS.taken] } } : { error: CHANGE_EMAIL_ERRORS[result] };
+  }
+
+  return {
+    done: `Мы отправили ссылку на ${parsed.data.email.trim().toLowerCase()}. Email сменится, когда вы откроете её. Ссылка действует 24 часа.`,
+  };
 }
 
 export async function logout(): Promise<void> {

@@ -70,6 +70,13 @@ export async function findUserByEmail(db: Db, email: string): Promise<User | nul
   return rows[0] ?? null;
 }
 
+/** Проверяет пароль пользователя (повторное подтверждение личности перед важными изменениями). */
+export async function verifyPassword(db: Db, userId: string, password: string): Promise<boolean> {
+  const rows = await db.query<{ password_hash: string }>("SELECT password_hash FROM users WHERE id = $1", [userId]);
+
+  return rows[0] ? bcrypt.compare(password, rows[0].password_hash) : false;
+}
+
 /** Отмечает email подтверждённым (если ещё не был). */
 export async function markEmailVerified(db: Db, userId: string, now = new Date()): Promise<void> {
   await db.query("UPDATE users SET email_verified_at = $2 WHERE id = $1 AND email_verified_at IS NULL", [userId, now]);

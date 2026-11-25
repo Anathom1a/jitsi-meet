@@ -31,6 +31,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               {user ? (
                 <>
                   <Link href="/account">Кабинет</Link>
+                  <Link href="/account/settings">Настройки</Link>
                   <form action={logout}>
                     <button type="submit" className="btn-link">
                       Выйти

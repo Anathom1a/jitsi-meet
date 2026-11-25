@@ -91,4 +91,16 @@ export const MIGRATIONS: string[] = [
   CREATE INDEX login_attempts_email_idx ON login_attempts (email, created_at DESC);
   CREATE INDEX login_attempts_ip_idx ON login_attempts (ip, created_at DESC) WHERE ip IS NOT NULL;
   `,
+  `
+  -- Запросы на смену email: ссылка подтверждения уходит на новый адрес.
+  CREATE TABLE email_change_requests (
+    token_hash TEXT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    new_email TEXT NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX email_change_requests_user_idx ON email_change_requests (user_id, created_at DESC);
+  `,
 ];
