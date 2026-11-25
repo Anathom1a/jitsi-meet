@@ -11,7 +11,8 @@ import { getGateway } from "@/lib/gateway";
 import { requestEmailChange } from "@/lib/emailChange";
 import { sendVerificationEmail } from "@/lib/emailVerification";
 import { checkLoginAllowed, formatRetryAfter, recordLoginAttempt } from "@/lib/loginThrottle";
-import { getMailer } from "@/lib/mailer";
+import { getMailer, tryGetMailer } from "@/lib/mailer";
+import { changePassword } from "@/lib/passwordChange";
 import { generateRoomName, sanitizeRoomName } from "@/lib/meet";
 import { requestPasswordReset, resetPassword } from "@/lib/passwordReset";
 import { endSession, getCurrentUser, startSession } from "@/lib/session";
@@ -192,6 +193,47 @@ export async function changeEmail(_prev: FormState | undefined, formData: FormDa
   return {
     done: `Мы отправили ссылку на ${parsed.data.email.trim().toLowerCase()}. Email сменится, когда вы откроете её. Ссылка действует 24 часа.`,
   };
+}
+
+const ChangePasswordSchema = z
+  .object({
+    current: z.string().min(1, { error: "Введите текущий пароль" }),
+    password: PasswordSchema,
+    confirm: z.string(),
+  })
+  .refine((data) => data.password === data.confirm, { error: "Пароли не совпадают", path: ["confirm"] });
+
+export async function changePasswordAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const parsed = ChangePasswordSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+  const db = await getDb();
+  // Неверный текущий пароль учитывается в том же лимите, что и при входе.
+  const key = { email: user.email, ip: await clientIp() };
+  const check = await checkLoginAllowed(db, key);
+
+  if (!check.allowed) {
+    return { error: `Слишком много неудачных попыток. Попробуйте через ${formatRetryAfter(check.retryAfterSec)}.` };
+  }
+  const result = await changePassword(db, tryGetMailer(), getConfig(), user, {
+    current: parsed.data.current,
+    next: parsed.data.password,
+  });
+
+  await recordLoginAttempt(db, { ...key, success: result !== "wrong-password" });
+  if (result === "wrong-password") {
+    return { fieldErrors: { current: ["Неверный пароль"] } };
+  }
+  if (result === "same") {
+    return { fieldErrors: { password: ["Новый пароль совпадает с текущим"] } };
+  }
+  // Все сессии завершены — заводим новую для этого устройства.
+  await startSession(user.id);
+
+  return { done: "Пароль изменён. На других устройствах нужно войти заново." };
 }
 
 export async function logout(): Promise<void> {

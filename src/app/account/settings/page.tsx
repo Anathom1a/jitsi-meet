@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { resendVerification } from "../../actions";
 import { ChangeEmailForm } from "../../ui/ChangeEmailForm";
+import { ChangePasswordForm } from "../../ui/ChangePasswordForm";
 
 import { getDb } from "@/lib/db";
 import { getPendingEmailChange } from "@/lib/emailChange";
@@ -48,6 +49,15 @@ export default async function SettingsPage() {
           адрес.
         </p>
         <ChangeEmailForm />
+      </section>
+
+      <section className="card" style={{ maxWidth: 560, marginTop: 20 }}>
+        <h2 style={{ marginTop: 0 }}>Пароль</h2>
+        <p className="muted">
+          От 8 символов, хотя бы одна буква и одна цифра. После смены вы выйдете на всех других устройствах, на email
+          придёт уведомление.
+        </p>
+        <ChangePasswordForm />
       </section>
     </>
   );
