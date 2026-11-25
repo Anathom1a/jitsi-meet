@@ -33,3 +33,21 @@ git log --oneline master..chusoft
 | Переводы | `lang/main-ru.json`, `lang/main.json` |
 | Заголовок, мета-теги, PWA | `title.html`, `manifest.json`, `static/secondScreen.html` |
 | Логотип и иконки (временные) | `images/favicon.svg`, `images/watermark.svg`, `images/*.png`, `static/pwa/icons/*` |
+| Заголовок окна второго экрана | `react/features/multi-screen/functions.web.ts` |
+
+## Каталог `chusoft/`
+
+Всё, что Чусофт добавляет рядом с Jitsi, не меняя ядро:
+
+- `chusoft/branding/branding.json` — цвета, логотип и фон через `dynamicBrandingUrl`;
+- `chusoft/deploy/` — шаблоны для docker-jitsi-meet, формат JWT и инструкция
+  ([chusoft/deploy/README.md](chusoft/deploy/README.md));
+- `chusoft/deploy/prosody-plugins-custom/mod_chusoft_plan_limits.lua` — лимиты тарифа
+  (участники, длительность) из JWT, с автономным тестом.
+
+## Что ещё не сделано
+
+- финальный логотип (сейчас временный значок «Ч» и цвет #1E5BD8);
+- страницы `chusoft.ru/meet/help`, `/privacy`, `/terms` (ссылки уже прописаны);
+- биллинг, личный кабинет и выдача JWT;
+- проверка модуля лимитов на настоящем Prosody.
