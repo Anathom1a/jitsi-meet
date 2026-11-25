@@ -64,6 +64,13 @@
 ведёт на `https://meet.chusoft.ru/<комната>?jwt=<токен>`. Гость без токена, который пытается
 начать встречу, попадает на вход в кабинет (`TOKEN_AUTH_URL`).
 
+## Встраивание на сайт (iframe)
+
+Клиенты на тарифе «Бизнес» встраивают встречи через `https://meet.chusoft.ru/external_api.js` и JWT из
+API кабинета (`POST /api/v1/meetings`, см. `/account/developers`). Для этого nginx веб-контейнера не
+должен отдавать `X-Frame-Options: DENY` или `Content-Security-Policy: frame-ancestors 'self'` — проверить
+после развёртывания. Комнаты встраивания имеют вид `c<id аккаунта>-<имя>`.
+
 ## Проверка модуля лимитов
 
 Автономный тест с заглушками Prosody (нужен Lua 5.4):
