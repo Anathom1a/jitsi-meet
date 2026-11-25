@@ -1,6 +1,14 @@
 import { redirect } from "next/navigation";
 
-import { checkout, createMeeting, releasePersonalRoom, resendVerification, toggleAutoRenew } from "../actions";
+import {
+  checkout,
+  connectTelegram,
+  createMeeting,
+  disconnectTelegram,
+  releasePersonalRoom,
+  resendVerification,
+  toggleAutoRenew,
+} from "../actions";
 import { PersonalRoomForm } from "../ui/PersonalRoomForm";
 import { PlanCard } from "../ui/PlanCard";
 
@@ -10,6 +18,7 @@ import { getDb } from "@/lib/db";
 import { getRoomByUser } from "@/lib/personalRooms";
 import { formatRub, getPlan, PLAN_ORDER, PLANS } from "@/lib/plans";
 import { getCurrentUser } from "@/lib/session";
+import { getLinkByUser } from "@/lib/telegram/linking";
 
 export const metadata = { title: "Кабинет — Чусофт встреча" };
 
@@ -27,6 +36,7 @@ const NOTICES: Record<string, string> = {
   password: "Пароль изменён. На других устройствах нужно войти заново.",
   "verify-sent": "Письмо со ссылкой отправлено. Проверьте почту и папку «Спам».",
   "room-released": "Постоянная комната освобождена.",
+  "telegram-unlinked": "Telegram отвязан.",
 };
 
 const PAYMENT_STATUS: Record<string, string> = {
@@ -58,6 +68,7 @@ export default async function AccountPage({
   const payments = await listPayments(db, user.id);
   const hasPaidPeriod = subscription !== null && planId !== "free";
   const personalRoom = await getRoomByUser(db, user.id);
+  const telegramLink = await getLinkByUser(db, user.id);
   const meetHost = config.meetUrl.replace(/^https?:\/\//, "");
 
   return (
@@ -159,6 +170,22 @@ export default async function AccountPage({
             Личный адрес вида {meetHost}/ivanov с залом ожидания и паролем — на тарифах «Про» и «Бизнес».
           </p>
         )}
+      </section>
+
+      <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
+        <span>
+          <b>Telegram-бот</b>
+          <span className="muted">
+            {telegramLink
+              ? ` — подключён${telegramLink.username ? ` (@${telegramLink.username})` : ""}. Команда /vstrecha создаёт встречу прямо в чате.`
+              : " — создавайте встречи командой /vstrecha в личке или в рабочем чате."}
+          </span>
+        </span>
+        <form action={telegramLink ? disconnectTelegram : connectTelegram}>
+          <button type="submit" className={telegramLink ? "btn btn-secondary" : "btn"}>
+            {telegramLink ? "Отвязать" : "Подключить Telegram"}
+          </button>
+        </form>
       </section>
 
       <section className="card row" style={{ marginBottom: 32, justifyContent: "space-between" }}>

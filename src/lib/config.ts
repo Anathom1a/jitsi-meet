@@ -25,6 +25,12 @@ export interface AppConfig {
   yookassaVatCode: number;
   /** Секрет для POST /api/cron/renew */
   cronSecret: string;
+  /** Токен бота от @BotFather. Пусто — в разработке бот работает через симулятор /dev/telegram. */
+  telegramBotToken: string;
+  /** Имя бота без @, для ссылок t.me/<имя>. */
+  telegramBotUsername: string;
+  /** Секрет вебхука: Telegram присылает его в X-Telegram-Bot-Api-Secret-Token. */
+  telegramWebhookSecret: string;
   /** SMTP для писем. Пусто — письма в тестовый ящик /dev/mail (только разработка). */
   smtpHost: string;
   smtpPort: number;
@@ -72,6 +78,9 @@ export function getConfig(): AppConfig {
     yookassaSecretKey: env.YOOKASSA_SECRET_KEY ?? "",
     yookassaVatCode: num(env.YOOKASSA_VAT_CODE, 1),
     cronSecret: env.CRON_SECRET ?? "",
+    telegramBotToken: env.TELEGRAM_BOT_TOKEN ?? "",
+    telegramBotUsername: (env.TELEGRAM_BOT_USERNAME ?? "").replace(/^@/, ""),
+    telegramWebhookSecret: env.TELEGRAM_WEBHOOK_SECRET ?? "",
     smtpHost: env.SMTP_HOST ?? "",
     smtpPort: num(env.SMTP_PORT, 465),
     smtpSecure: (env.SMTP_SECURE ?? "true") !== "false",

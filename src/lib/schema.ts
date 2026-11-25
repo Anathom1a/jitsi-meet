@@ -141,4 +141,22 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX api_requests_key_idx ON api_requests (key_id, created_at DESC);
   `,
+  `
+  -- Привязка Telegram: один чат на аккаунт, один аккаунт на чат.
+  CREATE TABLE telegram_links (
+    user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    chat_id BIGINT NOT NULL UNIQUE,
+    username TEXT,
+    linked_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  -- Одноразовые ссылки t.me/<бот>?start=<token> для привязки (хранится хеш).
+  CREATE TABLE telegram_link_tokens (
+    token_hash TEXT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  `,
 ];

@@ -20,6 +20,9 @@ import { generateRoomName, sanitizeRoomName } from "@/lib/meet";
 import { requestPasswordReset, resetPassword } from "@/lib/passwordReset";
 import { getRoomByUser, releaseRoom, saveRoom } from "@/lib/personalRooms";
 import { endSession, getCurrentUser, startSession } from "@/lib/session";
+import { handleUpdate } from "@/lib/telegram/bot";
+import { getTelegram } from "@/lib/telegram/client";
+import { createLinkToken, unlinkTelegram } from "@/lib/telegram/linking";
 import { createUser, verifyCredentials, verifyPassword } from "@/lib/users";
 import { EmailSchema, PasswordSchema } from "@/lib/validation";
 import type { MockGateway } from "@/lib/yookassa";
@@ -407,6 +410,47 @@ export async function revokeApiKeyAction(formData: FormData): Promise<void> {
 
   await revokeApiKey(await getDb(), user.id, String(formData.get("id") ?? ""));
   redirect("/account/developers?notice=revoked");
+}
+
+export async function connectTelegram(): Promise<void> {
+  const user = await requireUser();
+  const token = await createLinkToken(await getDb(), user.id);
+  const { telegramBotUsername } = getConfig();
+
+  // Без настоящего бота (разработка) — тот же /start в симуляторе.
+  redirect(
+    telegramBotUsername
+      ? `https://t.me/${telegramBotUsername}?start=${token}`
+      : `/dev/telegram?start=${encodeURIComponent(token)}`,
+  );
+}
+
+export async function disconnectTelegram(): Promise<void> {
+  const user = await requireUser();
+
+  await unlinkTelegram(await getDb(), user.id);
+  redirect("/account?notice=telegram-unlinked");
+}
+
+/** Симулятор бота в разработке: отправляет текст от имени тестового чата. */
+export async function simulateTelegram(formData: FormData): Promise<void> {
+  const telegram = getTelegram();
+
+  if (telegram.kind !== "mock") {
+    redirect("/account");
+  }
+  const chatId = Number(formData.get("chatId") ?? 0) || 1000001;
+
+  await handleUpdate(await getDb(), telegram, getConfig(), {
+    update_id: Date.now(),
+    message: {
+      message_id: Date.now(),
+      chat: { id: chatId, type: "private" },
+      from: { id: chatId, username: "dev_tester", first_name: "Dev" },
+      text: String(formData.get("text") ?? ""),
+    },
+  });
+  redirect(`/dev/telegram?chat=${chatId}`);
 }
 
 /** Только для заглушки оплаты в разработке. */
