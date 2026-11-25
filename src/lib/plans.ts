@@ -13,6 +13,8 @@ export interface PlanFeatures {
   hd: boolean;
   /** Шумоподавление Pro на нейросети DeepFilterNet3 вместо стандартного RNNoise */
   noisePro: boolean;
+  /** Режим вебинара: ведущий и спикеры в комнате, зрители на узлах visitors Jitsi (mod_chusoft_webinar) */
+  webinar: boolean;
 }
 
 export interface Plan {
@@ -35,7 +37,7 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 0,
     maxParticipants: 10,
     maxDurationMin: 40,
-    features: { recording: false, livestreaming: false, transcription: false, hd: false, noisePro: false },
+    features: { recording: false, livestreaming: false, transcription: false, hd: false, noisePro: false, webinar: false },
     highlights: ["До 10 участников", "Встреча до 40 минут", "Демонстрация экрана и чат"],
   },
   pro: {
@@ -44,7 +46,7 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 490,
     maxParticipants: 100,
     maxDurationMin: 0,
-    features: { recording: true, livestreaming: false, transcription: false, hd: true, noisePro: true },
+    features: { recording: true, livestreaming: false, transcription: false, hd: true, noisePro: true, webinar: false },
     highlights: ["До 100 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Шумоподавление Pro", "Постоянная комната", "Запись встреч"],
   },
   business: {
@@ -53,8 +55,8 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 1490,
     maxParticipants: 200,
     maxDurationMin: 0,
-    features: { recording: true, livestreaming: true, transcription: false, hd: true, noisePro: true },
-    highlights: ["До 200 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Шумоподавление Pro", "Постоянная комната", "Встраивание на сайт", "Запись и трансляции"],
+    features: { recording: true, livestreaming: true, transcription: false, hd: true, noisePro: true, webinar: true },
+    highlights: ["До 200 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Шумоподавление Pro", "Постоянная комната", "Встраивание на сайт", "Вебинары со зрителями", "Запись и трансляции"],
   },
 };
 

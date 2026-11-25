@@ -194,6 +194,20 @@ export default async function AccountPage({
 
       <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
         <span>
+          <b>Вебинары</b>
+          <span className="muted">
+            {account.plan.features.webinar
+              ? " — вы и спикеры выступаете, зрители смотрят по ссылке без регистрации."
+              : " — выступления для сотен зрителей на тарифе «Бизнес»."}
+          </span>
+        </span>
+        <a href="/account/webinars" className="btn btn-secondary">
+          {account.plan.features.webinar ? "Мои вебинары" : "Подробнее"}
+        </a>
+      </section>
+
+      <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
+        <span>
           <b>Календарь</b>
           <span className="muted"> — запланировать встречу, разослать приглашения, подписка для Яндекс Календаря.</span>
         </span>

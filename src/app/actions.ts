@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import * as z from "zod";
@@ -37,6 +38,15 @@ import { handleUpdate } from "@/lib/telegram/bot";
 import { getTelegram } from "@/lib/telegram/client";
 import { createLinkToken, unlinkTelegram } from "@/lib/telegram/linking";
 import { createUser, verifyCredentials, verifyPassword } from "@/lib/users";
+import {
+  addSpeaker,
+  createWebinar,
+  deleteWebinar,
+  MAX_SPEAKERS,
+  MAX_WEBINARS,
+  removeSpeaker,
+  type WebinarError,
+} from "@/lib/webinars";
 import { EmailSchema, PasswordSchema } from "@/lib/validation";
 import type { MockGateway } from "@/lib/yookassa";
 
@@ -600,4 +610,56 @@ export async function completeMockPayment(formData: FormData): Promise<void> {
   const rowId = payment.metadata?.payment_row_id ?? "";
 
   redirect(`/account/return?payment=${encodeURIComponent(rowId)}`);
+}
+
+const WEBINAR_ERRORS: Record<WebinarError, string> = {
+  plan_required: "Вебинары доступны на тарифе «Бизнес».",
+  title: "Укажите название до 120 символов.",
+  starts_at: "Проверьте дату и время начала.",
+  speakers: `Проверьте email спикеров: не больше ${MAX_SPEAKERS} адресов через запятую.`,
+  limit: `Не больше ${MAX_WEBINARS} вебинаров. Удалите прошедшие.`,
+  not_found: "Вебинар не найден.",
+};
+
+export async function createWebinarAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const result = await createWebinar(await getDb(), getConfig(), tryGetMailer(), user, {
+    title: String(formData.get("title") ?? ""),
+    startsAt: String(formData.get("startsAt") ?? ""),
+    speakers: String(formData.get("speakers") ?? ""),
+  });
+
+  if ("error" in result) {
+    return { error: WEBINAR_ERRORS[result.error] };
+  }
+  redirect(`/webinar/${result.webinar.room}`);
+}
+
+export async function addSpeakerAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const email = String(formData.get("email") ?? "");
+  const result = await addSpeaker(await getDb(), getConfig(), tryGetMailer(), user, String(formData.get("room") ?? ""), email);
+
+  if ("error" in result) {
+    return { error: WEBINAR_ERRORS[result.error] };
+  }
+
+  revalidatePath(`/webinar/${String(formData.get("room") ?? "")}`);
+
+  return { done: `Спикер добавлен, приглашение отправлено на ${email.trim().toLowerCase()}.` };
+}
+
+export async function removeSpeakerAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const room = String(formData.get("room") ?? "");
+
+  await removeSpeaker(await getDb(), user, room, String(formData.get("email") ?? ""));
+  redirect(`/webinar/${encodeURIComponent(room)}`);
+}
+
+export async function deleteWebinarAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+
+  await deleteWebinar(await getDb(), user, String(formData.get("room") ?? ""));
+  redirect("/account/webinars?notice=deleted");
 }

@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { createMeetToken, meetingUrl, sanitizeRoomName } from "@/lib/meet";
 import { getRoomAccess } from "@/lib/personalRooms";
 import { getCurrentUser } from "@/lib/session";
+import { isWebinarRoom } from "@/lib/webinars";
 
 function redirectTo(location: string) {
   return new Response(null, { status: 303, headers: { Location: location, "Cache-Control": "no-store" } });
@@ -24,6 +25,10 @@ export async function GET(_request: Request, ctx: { params: Promise<{ room: stri
 
   if (!room) {
     redirect("/account?error=room");
+  }
+  // Вебинар: роли и ссылку зрителя выдаёт страница вебинара, а не обычный вход организатора.
+  if (isWebinarRoom(room)) {
+    redirect(`/webinar/${room}`);
   }
   const user = await getCurrentUser();
 

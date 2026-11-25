@@ -12,7 +12,7 @@ export type DeleteAccountResult = "deleted" | "wrong-password";
  * Удаление аккаунта по запросу пользователя (152-ФЗ).
  *
  * Персональные данные стираются: email и имя заменяются заглушкой, пароль — случайным хешем,
- * удаляются сессии, токены, подписка (с сохранённым способом оплаты), постоянная комната, ключи API, привязка Telegram, статистика встреч
+ * удаляются сессии, токены, подписка (с сохранённым способом оплаты), постоянная комната, ключи API, привязка Telegram, вебинары, статистика встреч
  * (в чужих встречах имя обезличивается)
  * и попытки входа.
  * Записи о платежах остаются без персональных данных: их нужно хранить для бухгалтерии.
@@ -36,6 +36,9 @@ export async function deleteAccount(
   // Своя команда удаляется (участники возвращаются на свои тарифы), членство в чужой снимается.
   await db.query("DELETE FROM teams WHERE owner_user_id = $1", [user.id]);
   await db.query("DELETE FROM team_members WHERE user_id = $1", [user.id]);
+  // Свои вебинары удаляются, адрес из списков спикеров чужих вебинаров — тоже.
+  await db.query("DELETE FROM webinars WHERE owner_user_id = $1", [user.id]);
+  await db.query("DELETE FROM webinar_speakers WHERE email = $1", [user.email]);
   await db.query("DELETE FROM scheduled_meetings WHERE user_id = $1", [user.id]);
   await db.query("DELETE FROM calendar_feeds WHERE user_id = $1", [user.id]);
   await db.query("DELETE FROM api_keys WHERE user_id = $1", [user.id]);

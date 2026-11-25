@@ -33,6 +33,9 @@ const GENERATED = /^(vstrecha|sozvon|planerka|obsuzhdenie|razgovor)-[0-9a-f]{4}-
 /** Префикс комнат встраивания (embedRoomPrefix в embed.ts): c<id аккаунта>-. */
 const EMBED = /^c\d+-/;
 
+/** Комнаты вебинаров (WEBINAR_PREFIX в webinars.ts): ими управляет mod_chusoft_webinar. */
+const WEBINAR = /^vebinar-/;
+
 export type RoomNameError = "format" | "length" | "reserved";
 
 /**
@@ -48,7 +51,7 @@ export function validateRoomName(input: string): { name: string } | { error: Roo
   if (!/^[a-z][a-z0-9-]*[a-z0-9]$/.test(name) || name.includes("--")) {
     return { error: "format" };
   }
-  if (RESERVED.has(name) || GENERATED.test(name) || EMBED.test(name)) {
+  if (RESERVED.has(name) || GENERATED.test(name) || EMBED.test(name) || WEBINAR.test(name)) {
     return { error: "reserved" };
   }
 

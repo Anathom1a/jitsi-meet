@@ -52,6 +52,8 @@ export async function createMeetToken(
     ttlSec?: number;
     /** Настройки постоянной комнаты владельца: применяет Prosody (mod_chusoft_plan_limits). */
     personalRoom?: { lobby: boolean; password: string | null };
+    /** Роль в вебинаре: пускает в основную комнату vebinar-* (mod_chusoft_webinar). */
+    webinarRole?: "host" | "speaker";
   },
 ): Promise<string> {
   if (!config.jwtAppSecret) {
@@ -75,6 +77,7 @@ export async function createMeetToken(
         transcription: flag(plan.features.transcription),
         hd: flag(plan.features.hd),
         "noise-pro": flag(plan.features.noisePro),
+        webinar: flag(plan.features.webinar),
       },
       plan: {
         name: plan.id,
@@ -89,6 +92,7 @@ export async function createMeetToken(
             },
           }
         : {}),
+      ...(input.webinarRole ? { chusoft_webinar: { role: input.webinarRole } } : {}),
     },
   })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })

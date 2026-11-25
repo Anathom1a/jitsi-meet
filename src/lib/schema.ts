@@ -240,4 +240,22 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX team_invites_team_idx ON team_invites (team_id);
   `,
+  `
+  -- Вебинары (тариф «Бизнес»): комната vebinar-<код>, ведущий — владелец, спикеры по email.
+  CREATE TABLE webinars (
+    id BIGSERIAL PRIMARY KEY,
+    owner_user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    room TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    starts_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX webinars_owner_idx ON webinars (owner_user_id, created_at);
+
+  CREATE TABLE webinar_speakers (
+    webinar_id BIGINT NOT NULL REFERENCES webinars(id) ON DELETE CASCADE,
+    email TEXT NOT NULL,
+    PRIMARY KEY (webinar_id, email)
+  );
+  `,
 ];
