@@ -79,4 +79,16 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE subscriptions ADD COLUMN reminder_sent_for TIMESTAMPTZ;
   ALTER TABLE subscriptions ADD COLUMN ended_notified_for TIMESTAMPTZ;
   `,
+  `
+  -- Попытки входа для ограничения подбора пароля. Старше суток удаляются по cron.
+  CREATE TABLE login_attempts (
+    id BIGSERIAL PRIMARY KEY,
+    email TEXT NOT NULL,
+    ip TEXT,
+    success BOOLEAN NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX login_attempts_email_idx ON login_attempts (email, created_at DESC);
+  CREATE INDEX login_attempts_ip_idx ON login_attempts (ip, created_at DESC) WHERE ip IS NOT NULL;
+  `,
 ];

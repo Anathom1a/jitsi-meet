@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import * as z from "zod";
 
@@ -8,6 +9,7 @@ import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { getGateway } from "@/lib/gateway";
 import { sendVerificationEmail } from "@/lib/emailVerification";
+import { checkLoginAllowed, formatRetryAfter, recordLoginAttempt } from "@/lib/loginThrottle";
 import { getMailer } from "@/lib/mailer";
 import { generateRoomName, sanitizeRoomName } from "@/lib/meet";
 import { requestPasswordReset, resetPassword } from "@/lib/passwordReset";
@@ -45,6 +47,16 @@ const ResetSchema = z
   })
   .refine((data) => data.password === data.confirm, { error: "Пароли не совпадают", path: ["confirm"] });
 
+/** IP клиента из X-Real-IP, только если включён TRUST_PROXY (заголовок выставляет nginx). */
+async function clientIp(): Promise<string | null> {
+  if (!getConfig().trustProxy) {
+    return null;
+  }
+  const ip = (await headers()).get("x-real-ip")?.trim();
+
+  return ip && ip.length <= 45 && /^[0-9a-fA-F.:]+$/.test(ip) ? ip : null;
+}
+
 /** После входа: на встречу из Jitsi (?room=) или в кабинет. Другие адреса не принимаем. */
 function afterLogin(roomInput: FormDataEntryValue | null): never {
   const room = typeof roomInput === "string" ? sanitizeRoomName(roomInput) : null;
@@ -79,8 +91,18 @@ export async function login(_prev: FormState | undefined, formData: FormData): P
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
   }
-  const user = await verifyCredentials(await getDb(), parsed.data.email, parsed.data.password);
+  const db = await getDb();
+  const key = { email: parsed.data.email, ip: await clientIp() };
+  const check = await checkLoginAllowed(db, key);
 
+  if (!check.allowed) {
+    return {
+      error: `Слишком много неудачных попыток входа. Попробуйте через ${formatRetryAfter(check.retryAfterSec)} или восстановите пароль.`,
+    };
+  }
+  const user = await verifyCredentials(db, parsed.data.email, parsed.data.password);
+
+  await recordLoginAttempt(db, { ...key, success: user !== null });
   if (!user) {
     return { error: "Неверный email или пароль" };
   }

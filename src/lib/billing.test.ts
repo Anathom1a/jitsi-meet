@@ -48,6 +48,7 @@ const config: AppConfig = {
   privacyUrl: "https://chusoft.ru/meet/privacy",
   periodDays: 30,
   graceDays: 3,
+  trustProxy: false,
   isProduction: false,
 };
 

@@ -41,6 +41,11 @@ export interface AppConfig {
   periodDays: number;
   /** Сколько дней тариф сохраняется после неудачного автосписания */
   graceDays: number;
+  /**
+   * Приложение стоит за nginx, который выставляет X-Real-IP. Только тогда IP клиента
+   * берётся из заголовка: иначе его можно подделать.
+   */
+  trustProxy: boolean;
   isProduction: boolean;
 }
 
@@ -75,6 +80,7 @@ export function getConfig(): AppConfig {
     privacyUrl: env.PRIVACY_URL ?? "https://chusoft.ru/meet/privacy",
     periodDays: num(env.PERIOD_DAYS, 30),
     graceDays: num(env.GRACE_DAYS, 3),
+    trustProxy: env.TRUST_PROXY === "1" || env.TRUST_PROXY === "true",
     isProduction: env.NODE_ENV === "production",
   };
 }

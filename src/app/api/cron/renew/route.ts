@@ -4,6 +4,7 @@ import { renewDueSubscriptions } from "@/lib/billing";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { getGateway } from "@/lib/gateway";
+import { pruneLoginAttempts } from "@/lib/loginThrottle";
 import { tryGetMailer } from "@/lib/mailer";
 import { notifyEndedSubscriptions, sendRenewalReminders } from "@/lib/notifications";
 
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
   const reminders = mailer ? await sendRenewalReminders(db, mailer, config, now) : 0;
   const renewals = await renewDueSubscriptions(db, getGateway(), config, now, mailer);
   const ended = mailer ? await notifyEndedSubscriptions(db, mailer, config, now) : 0;
+  const prunedLoginAttempts = await pruneLoginAttempts(db, now);
 
-  return Response.json({ ...renewals, reminders, ended });
+  return Response.json({ ...renewals, reminders, ended, prunedLoginAttempts });
 }
