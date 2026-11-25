@@ -122,6 +122,19 @@ export type PartialRecord<K extends keyof any, T> = {
 };
 
 export interface INoiseSuppressionConfig {
+
+    /**
+     * Chusoft: DeepFilterNet3 noise suppression ("Noise suppression Pro") instead of RNNoise.
+     * Enabled for paid plans by react/features/premium-quality. Falls back to RNNoise if unavailable.
+     */
+    deepFilter?: {
+
+        /**
+         * Attenuation limit in dB (default 100, i.e. unlimited). Lower values keep some background sound.
+         */
+        attenLimDb?: number;
+        enabled?: boolean;
+    };
     krisp?: {
         bufferOverflowMS?: number;
         bvc?: {

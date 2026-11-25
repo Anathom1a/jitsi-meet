@@ -5,6 +5,12 @@
 export const PREMIUM_QUALITY_FEATURE = 'hd';
 
 /**
+ * Chusoft: the JWT feature which unlocks DeepFilterNet noise suppression ("Noise suppression Pro")
+ * instead of RNNoise. Set by chusoft-billing for paid plans.
+ */
+export const NOISE_SUPPRESSION_PRO_FEATURE = 'noise-pro';
+
+/**
  * Camera capture height for premium plans (default Jitsi capture is 720p).
  */
 export const PREMIUM_CAMERA_HEIGHT = 1080;

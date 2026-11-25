@@ -480,7 +480,11 @@ module.exports = (_env, argv) => {
              */
             entry: {
                 'noise-suppressor-worklet':
-                    './react/features/stream-effects/noise-suppression/NoiseSuppressorWorklet.ts'
+                    './react/features/stream-effects/noise-suppression/NoiseSuppressorWorklet.ts',
+
+                // Chusoft: DeepFilterNet3 worklet ("Noise suppression Pro"), same AudioWorklet constraints.
+                'deepfilter-worklet':
+                    './react/features/stream-effects/noise-suppression/DeepFilterWorklet.ts'
             },
 
             module: { rules: [
