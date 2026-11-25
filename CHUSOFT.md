@@ -1,0 +1,35 @@
+# Чусофт встреча
+
+Сервис видеовстреч **Чусофт встреча** — https://meet.chusoft.ru
+
+## Основа и лицензия
+
+Проект основан на открытом исходном коде [Jitsi Meet](https://github.com/jitsi/jitsi-meet)
+и распространяется на условиях лицензии Apache License 2.0 (см. файл [LICENSE](LICENSE)).
+
+Jitsi и Jitsi Meet являются товарными знаками 8x8, Inc. «Чусофт встреча» не связана
+с 8x8 и проектом Jitsi и не одобрена ими. Бренд Jitsi в интерфейсе заменён на бренд Чусофт.
+
+## Как устроен форк
+
+- `upstream` — оригинальный репозиторий https://github.com/jitsi/jitsi-meet
+- `chusoft` — ветка с изменениями Чусофт, регулярно переносится на свежий stable-релиз
+  (`stable/jitsi-meet_XXXX`).
+
+Правило: менять ядро как можно меньше. Бренд задаётся конфигами, переводами и ассетами,
+подписки и биллинг — отдельным сервисом, который выдаёт JWT.
+
+История изменений Чусофт — в истории коммитов ветки `chusoft`:
+
+```
+git log --oneline master..chusoft
+```
+
+## Что изменено относительно Jitsi Meet
+
+| Область | Файлы |
+|---|---|
+| Название, домен, язык, приватность | `config.js`, `interface_config.js` |
+| Переводы | `lang/main-ru.json`, `lang/main.json` |
+| Заголовок, мета-теги, PWA | `title.html`, `manifest.json`, `static/secondScreen.html` |
+| Логотип и иконки (временные) | `images/favicon.svg`, `images/watermark.svg`, `images/*.png`, `static/pwa/icons/*` |
