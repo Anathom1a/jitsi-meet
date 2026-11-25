@@ -65,6 +65,17 @@ export function getMailer(): Mailer {
   return globalForMailer.chusoftMailer;
 }
 
+/** Для уведомлений: неправильная настройка почты не должна мешать обработке платежей. */
+export function tryGetMailer(): Mailer | undefined {
+  try {
+    return getMailer();
+  } catch (error) {
+    console.error("mailer is not configured", error);
+
+    return undefined;
+  }
+}
+
 export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")

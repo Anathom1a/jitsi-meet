@@ -5,6 +5,7 @@ import { getPaymentForUser, processPaymentUpdate } from "@/lib/billing";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { getGateway } from "@/lib/gateway";
+import { tryGetMailer } from "@/lib/mailer";
 import { getPlan } from "@/lib/plans";
 import { getCurrentUser } from "@/lib/session";
 
@@ -33,7 +34,14 @@ export default async function PaymentReturnPage({
   }
   if (payment.status === "pending" && payment.provider_payment_id) {
     try {
-      await processPaymentUpdate(db, getGateway(), getConfig(), payment.provider_payment_id);
+      await processPaymentUpdate(
+        db,
+        getGateway(),
+        getConfig(),
+        payment.provider_payment_id,
+        new Date(),
+        tryGetMailer(),
+      );
       payment = (await getPaymentForUser(db, user.id, payment.id)) ?? payment;
     } catch (error) {
       console.error("payment status check failed", error);

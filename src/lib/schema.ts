@@ -73,4 +73,10 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX email_verification_tokens_user_idx ON email_verification_tokens (user_id, created_at DESC);
   `,
+  `
+  -- Для каких периодов уже отправлены напоминание о списании и письмо об отключении
+  -- (значение current_period_end на момент отправки), чтобы не слать повторно.
+  ALTER TABLE subscriptions ADD COLUMN reminder_sent_for TIMESTAMPTZ;
+  ALTER TABLE subscriptions ADD COLUMN ended_notified_for TIMESTAMPTZ;
+  `,
 ];

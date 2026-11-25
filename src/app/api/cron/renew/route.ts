@@ -4,6 +4,8 @@ import { renewDueSubscriptions } from "@/lib/billing";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { getGateway } from "@/lib/gateway";
+import { tryGetMailer } from "@/lib/mailer";
+import { notifyEndedSubscriptions, sendRenewalReminders } from "@/lib/notifications";
 
 function authorized(header: string | null, secret: string): boolean {
   const expected = Buffer.from(`Bearer ${secret}`);
@@ -13,8 +15,9 @@ function authorized(header: string | null, secret: string): boolean {
 }
 
 /**
- * Автопродление подписок. Вызывать по cron раз в час:
+ * Регулярные задачи подписок. Вызывать по cron раз в час:
  *   curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://my.chusoft.ru/api/cron/renew
+ * 1) напоминания о списании за 3 дня; 2) автопродление; 3) письма об отключении тарифа.
  */
 export async function POST(request: Request) {
   const config = getConfig();
@@ -25,7 +28,12 @@ export async function POST(request: Request) {
   if (!authorized(request.headers.get("authorization"), config.cronSecret)) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
-  const result = await renewDueSubscriptions(await getDb(), getGateway(), config);
+  const db = await getDb();
+  const mailer = tryGetMailer();
+  const now = new Date();
+  const reminders = mailer ? await sendRenewalReminders(db, mailer, config, now) : 0;
+  const renewals = await renewDueSubscriptions(db, getGateway(), config, now, mailer);
+  const ended = mailer ? await notifyEndedSubscriptions(db, mailer, config, now) : 0;
 
-  return Response.json(result);
+  return Response.json({ ...renewals, reminders, ended });
 }

@@ -4,7 +4,9 @@ import type { AppConfig } from "./config";
 import type { Db } from "./db";
 import { getPlan, isPaid, isPlanId, type Plan, type PlanId } from "./plans";
 import { DAY_MS, effectivePlanId, nextPeriodEnd, type Subscription } from "./subscription";
-import type { User } from "./users";
+import type { Mailer } from "./mailer";
+import { paymentSucceededMail, renewalFailedMail, sendSafely } from "./notifications";
+import { getUserById, type User } from "./users";
 import { type CreatePaymentRequest, type PaymentGateway, rubToAmount } from "./yookassa";
 
 export interface PaymentRow {
@@ -172,6 +174,8 @@ export async function processPaymentUpdate(
   config: AppConfig,
   providerPaymentId: string,
   now = new Date(),
+  /** Если передан — пользователь получит письмо об изменении (один раз на платёж). */
+  mailer?: Mailer,
 ): Promise<PaymentUpdateResult> {
   const rows = await db.query<PaymentRow>(`SELECT ${PAYMENT_COLUMNS} FROM payments WHERE provider_payment_id = $1`, [
     providerPaymentId,
@@ -213,6 +217,21 @@ export async function processPaymentUpdate(
       [row.user_id, row.plan_id, periodEnd, autoRenew, methodId],
     );
 
+    const user = mailer ? await getUserById(db, row.user_id) : null;
+
+    if (user) {
+      await sendSafely(
+        mailer,
+        paymentSucceededMail(config, user, {
+          plan: getPlan(row.plan_id),
+          amountRub: row.amount_kopecks / 100,
+          periodEnd,
+          kind: row.kind,
+          autoRenew,
+        }),
+      );
+    }
+
     return "activated";
   }
 
@@ -224,9 +243,23 @@ export async function processPaymentUpdate(
     );
 
     if (updated.length > 0 && row.kind === "renewal") {
-      await db.query("UPDATE subscriptions SET status = 'past_due', updated_at = now() WHERE user_id = $1", [
-        row.user_id,
-      ]);
+      // Письмо только при первой неудаче (active → past_due), повторные попытки молчат.
+      const firstFailure = await db.query<{ current_period_end: Date }>(
+        `UPDATE subscriptions SET status = 'past_due', updated_at = now()
+          WHERE user_id = $1 AND status = 'active' RETURNING current_period_end`,
+        [row.user_id],
+      );
+      const user = mailer && firstFailure[0] ? await getUserById(db, row.user_id) : null;
+
+      if (user) {
+        await sendSafely(
+          mailer,
+          renewalFailedMail(config, user, {
+            plan: getPlan(row.plan_id),
+            graceUntil: new Date(firstFailure[0].current_period_end.getTime() + config.graceDays * DAY_MS),
+          }),
+        );
+      }
     }
 
     return updated.length > 0 ? "canceled" : "ignored";
@@ -245,6 +278,7 @@ export async function renewDueSubscriptions(
   gateway: PaymentGateway,
   config: AppConfig,
   now = new Date(),
+  mailer?: Mailer,
 ): Promise<{ attempted: number; activated: number; failed: number }> {
   const due = await db.query<Subscription & { email: string; name: string; email_verified: boolean }>(
     `SELECT s.user_id::text AS user_id, s.plan_id, s.status, s.current_period_end, s.auto_renew,
@@ -291,7 +325,7 @@ export async function renewDueSubscriptions(
         payment.id,
         rowId,
       ]);
-      const outcome = await processPaymentUpdate(db, gateway, config, payment.id, now);
+      const outcome = await processPaymentUpdate(db, gateway, config, payment.id, now, mailer);
 
       if (outcome === "activated") {
         result.activated++;

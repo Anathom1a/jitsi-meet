@@ -2,6 +2,7 @@ import { processPaymentUpdate } from "@/lib/billing";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { getGateway } from "@/lib/gateway";
+import { tryGetMailer } from "@/lib/mailer";
 
 /**
  * HTTP-уведомления ЮKassa (payment.succeeded, payment.canceled).
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await processPaymentUpdate(await getDb(), getGateway(), getConfig(), id);
+    const result = await processPaymentUpdate(await getDb(), getGateway(), getConfig(), id, new Date(), tryGetMailer());
 
     return Response.json({ result });
   } catch (error) {
