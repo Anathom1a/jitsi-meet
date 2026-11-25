@@ -54,6 +54,11 @@ export function AuthForm({
             required
           />
           <FieldError errors={errors.password} />
+          {mode === "login" ? (
+            <Link href="/forgot-password" style={{ fontSize: 14 }}>
+              Забыли пароль?
+            </Link>
+          ) : null}
         </div>
         {mode === "register" ? (
           <>

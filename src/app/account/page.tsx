@@ -40,6 +40,7 @@ export default async function AccountPage({
   }
   const params = await searchParams;
   const error = typeof params.error === "string" ? ERRORS[params.error] : undefined;
+  const notice = params.notice === "password" ? "Пароль изменён. На других устройствах нужно войти заново." : undefined;
   const config = getConfig();
   const db = await getDb();
   const { subscription, plan, planId, inGracePeriod } = await getAccount(db, config, user.id);
@@ -50,6 +51,7 @@ export default async function AccountPage({
     <>
       <h1>Здравствуйте, {user.name}</h1>
       {error ? <div className="alert">{error}</div> : null}
+      {notice ? <div className="alert ok">{notice}</div> : null}
 
       <div className="grid-2">
         <section className="card">

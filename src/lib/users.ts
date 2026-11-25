@@ -56,8 +56,24 @@ export async function getUserById(db: Db, id: string): Promise<User | null> {
   return rows[0] ?? null;
 }
 
-function hashToken(token: string): string {
+export function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
+}
+
+export async function findUserByEmail(db: Db, email: string): Promise<User | null> {
+  const rows = await db.query<User>("SELECT id::text AS id, email, name FROM users WHERE email = $1", [
+    normalizeEmail(email),
+  ]);
+
+  return rows[0] ?? null;
+}
+
+/** Меняет пароль и завершает все сессии пользователя. */
+export async function setPassword(db: Db, userId: string, password: string): Promise<void> {
+  const hash = await bcrypt.hash(password, 10);
+
+  await db.query("UPDATE users SET password_hash = $1 WHERE id = $2", [hash, userId]);
+  await db.query("DELETE FROM sessions WHERE user_id = $1", [userId]);
 }
 
 /** Создаёт сессию и возвращает токен для cookie. В БД хранится только его хеш. */

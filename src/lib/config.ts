@@ -25,6 +25,15 @@ export interface AppConfig {
   yookassaVatCode: number;
   /** Секрет для POST /api/cron/renew */
   cronSecret: string;
+  /** SMTP для писем. Пусто — письма в тестовый ящик /dev/mail (только разработка). */
+  smtpHost: string;
+  smtpPort: number;
+  /** true — TLS сразу (порт 465), false — STARTTLS (порт 587) */
+  smtpSecure: boolean;
+  smtpUser: string;
+  smtpPass: string;
+  /** Отправитель, например "Чусофт встреча <noreply@chusoft.ru>" */
+  mailFrom: string;
   /** Ссылка на оферту, показывается при оплате */
   termsUrl: string;
   privacyUrl: string;
@@ -56,6 +65,12 @@ export function getConfig(): AppConfig {
     yookassaSecretKey: env.YOOKASSA_SECRET_KEY ?? "",
     yookassaVatCode: num(env.YOOKASSA_VAT_CODE, 1),
     cronSecret: env.CRON_SECRET ?? "",
+    smtpHost: env.SMTP_HOST ?? "",
+    smtpPort: num(env.SMTP_PORT, 465),
+    smtpSecure: (env.SMTP_SECURE ?? "true") !== "false",
+    smtpUser: env.SMTP_USER ?? "",
+    smtpPass: env.SMTP_PASS ?? "",
+    mailFrom: env.MAIL_FROM ?? "Чусофт встреча <noreply@chusoft.ru>",
     termsUrl: env.TERMS_URL ?? "https://chusoft.ru/meet/terms",
     privacyUrl: env.PRIVACY_URL ?? "https://chusoft.ru/meet/privacy",
     periodDays: num(env.PERIOD_DAYS, 30),

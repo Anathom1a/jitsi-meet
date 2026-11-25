@@ -7,32 +7,42 @@ import { BillingError, setAutoRenew, startCheckout } from "@/lib/billing";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { getGateway } from "@/lib/gateway";
+import { getMailer } from "@/lib/mailer";
 import { generateRoomName, sanitizeRoomName } from "@/lib/meet";
+import { requestPasswordReset, resetPassword } from "@/lib/passwordReset";
 import { endSession, getCurrentUser, startSession } from "@/lib/session";
 import { createUser, verifyCredentials } from "@/lib/users";
-import { MockGateway } from "@/lib/yookassa";
+import { EmailSchema, PasswordSchema } from "@/lib/validation";
+import type { MockGateway } from "@/lib/yookassa";
 
 export interface FormState {
   error?: string;
+  /** Сообщение об успехе (форма запроса восстановления). */
+  done?: string;
   fieldErrors?: Record<string, string[] | undefined>;
 }
 
 const RegisterSchema = z.object({
   name: z.string().trim().min(2, { error: "Укажите имя — от 2 символов" }).max(80),
-  email: z.email({ error: "Проверьте email" }).trim(),
-  password: z
-    .string()
-    .min(8, { error: "Пароль — от 8 символов" })
-    .max(200)
-    .regex(/[A-Za-zА-Яа-яЁё]/, { error: "Добавьте в пароль букву" })
-    .regex(/[0-9]/, { error: "Добавьте в пароль цифру" }),
+  email: EmailSchema,
+  password: PasswordSchema,
   consent: z.literal("on", { error: "Нужно согласие на обработку персональных данных" }),
 });
 
 const LoginSchema = z.object({
-  email: z.email({ error: "Проверьте email" }).trim(),
+  email: EmailSchema,
   password: z.string().min(1, { error: "Введите пароль" }),
 });
+
+const ForgotSchema = z.object({ email: EmailSchema });
+
+const ResetSchema = z
+  .object({
+    token: z.string().min(10).max(200),
+    password: PasswordSchema,
+    confirm: z.string(),
+  })
+  .refine((data) => data.password === data.confirm, { error: "Пароли не совпадают", path: ["confirm"] });
 
 /** После входа: на встречу из Jitsi (?room=) или в кабинет. Другие адреса не принимаем. */
 function afterLogin(roomInput: FormDataEntryValue | null): never {
@@ -69,6 +79,39 @@ export async function login(_prev: FormState | undefined, formData: FormData): P
   }
   await startSession(user.id);
   afterLogin(formData.get("room"));
+}
+
+export async function forgotPassword(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const parsed = ForgotSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+  try {
+    await requestPasswordReset(await getDb(), getMailer(), getConfig(), parsed.data.email);
+  } catch (error) {
+    console.error("password reset email failed", error);
+
+    return { error: "Не удалось отправить письмо. Попробуйте ещё раз чуть позже." };
+  }
+
+  // Одинаковый ответ для любого адреса: не раскрываем, кто зарегистрирован.
+  return { done: "Если этот email зарегистрирован, мы отправили на него ссылку для смены пароля. Проверьте почту и папку «Спам»." };
+}
+
+export async function applyPasswordReset(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const parsed = ResetSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+  const userId = await resetPassword(await getDb(), parsed.data.token, parsed.data.password);
+
+  if (!userId) {
+    return { error: "Ссылка устарела или уже использована. Запросите новую." };
+  }
+  await startSession(userId);
+  redirect("/account?notice=password");
 }
 
 export async function logout(): Promise<void> {
@@ -125,11 +168,13 @@ export async function toggleAutoRenew(formData: FormData): Promise<void> {
 
 /** Только для заглушки оплаты в разработке. */
 export async function completeMockPayment(formData: FormData): Promise<void> {
-  const gateway = getGateway();
+  const current = getGateway();
 
-  if (!(gateway instanceof MockGateway)) {
+  // По kind, а не instanceof: в dev класс пересоздаётся при перезагрузке модулей.
+  if (current.kind !== "mock") {
     redirect("/account");
   }
+  const gateway = current as MockGateway;
   const id = String(formData.get("id") ?? "");
   const payment = gateway.complete(id, formData.get("result") === "success");
   const rowId = payment.metadata?.payment_row_id ?? "";

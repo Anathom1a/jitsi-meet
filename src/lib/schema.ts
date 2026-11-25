@@ -49,4 +49,15 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX payments_user_id_idx ON payments (user_id, created_at DESC);
   `,
+  `
+  -- Ссылки для восстановления пароля. В БД хранится только хеш токена.
+  CREATE TABLE password_reset_tokens (
+    token_hash TEXT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX password_reset_tokens_user_idx ON password_reset_tokens (user_id, created_at DESC);
+  `,
 ];

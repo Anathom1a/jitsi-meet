@@ -15,6 +15,8 @@
 ## Что умеет
 
 - регистрация и вход по email и паролю, согласие на обработку ПД;
+- восстановление пароля по ссылке из письма: ссылка живёт 60 минут и срабатывает один раз,
+  не больше 3 писем в час на адрес, после смены пароля завершаются все сессии;
 - тарифы «Бесплатный», «Про», «Бизнес» (`src/lib/plans.ts`, цены черновые);
 - оплата через ЮKassa с сохранением карты и чеком по 54-ФЗ;
 - автопродление за сутки до конца периода, льготный период 3 дня при отказе,
@@ -27,7 +29,7 @@
 
 Нужен Node.js 22+. PostgreSQL ставить не обязательно: без `DATABASE_URL` используется
 встроенный PGlite (PostgreSQL в WebAssembly) в `./data/pglite`. Без ключей ЮKassa оплата
-идёт через тестовую страницу `/dev/pay/<id>`.
+идёт через тестовую страницу `/dev/pay/<id>`, а без SMTP письма показываются на `/dev/mail`.
 
 ```
 cp .env.example .env.local   # задать JWT_APP_SECRET, остальное можно оставить пустым
@@ -57,7 +59,9 @@ npm run lint
    ```
    curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://my.chusoft.ru/api/cron/renew
    ```
-5. В `.env` docker-jitsi-meet: тот же `JWT_APP_SECRET` и
+5. SMTP для писем: `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`. Для домена chusoft.ru настроить
+   SPF и DKIM, иначе письма будут попадать в спам.
+6. В `.env` docker-jitsi-meet: тот же `JWT_APP_SECRET` и
    `TOKEN_AUTH_URL=https://my.chusoft.ru/login?room={room}`.
 
 ## Устройство
@@ -68,6 +72,7 @@ npm run lint
 | `src/lib/subscription.ts` | правила: какой тариф действует сейчас, расчёт периода |
 | `src/lib/yookassa.ts` | клиент API ЮKassa и тестовая заглушка |
 | `src/lib/meet.ts` | имя комнаты и JWT для Jitsi |
+| `src/lib/passwordReset.ts`, `mailer.ts` | восстановление пароля, отправка писем (SMTP / тестовый ящик) |
 | `src/lib/users.ts` | пользователи, пароли (bcrypt), сессии (в БД — только хеш токена) |
 | `src/lib/db.ts`, `schema.ts` | PostgreSQL / PGlite и миграции |
 | `src/app/actions.ts` | Server Actions: вход, регистрация, оплата, встреча |
@@ -77,7 +82,7 @@ npm run lint
 
 ## Не сделано
 
-- восстановление пароля и подтверждение email (нужна отправка писем);
+- подтверждение email при регистрации;
 - ограничение частоты попыток входа;
 - письма об оплате и неудачном списании;
 - пропорциональный перерасчёт при смене тарифа (сейчас новый период начинается с даты оплаты);

@@ -3,17 +3,19 @@ import { notFound } from "next/navigation";
 import { completeMockPayment } from "../../../actions";
 
 import { getGateway } from "@/lib/gateway";
-import { MockGateway } from "@/lib/yookassa";
+import type { MockGateway } from "@/lib/yookassa";
 
 export const metadata = { title: "Тестовая оплата — Чусофт встреча" };
 
 /** Имитация страницы ЮKassa. Существует только пока ключи ЮKassa не заданы. */
 export default async function MockPayPage({ params }: { params: Promise<{ id: string }> }) {
-  const gateway = getGateway();
+  const current = getGateway();
 
-  if (!(gateway instanceof MockGateway)) {
+  // По kind, а не instanceof: в dev класс пересоздаётся при перезагрузке модулей.
+  if (current.kind !== "mock") {
     notFound();
   }
+  const gateway = current as MockGateway;
   const { id } = await params;
   const payment = gateway.payments.get(id);
 
