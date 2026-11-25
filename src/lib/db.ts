@@ -35,6 +35,12 @@ export async function openDb({ databaseUrl, pgliteDir }: DbOptions): Promise<Db>
   } else {
     const { PGlite } = await import("@electric-sql/pglite");
     const dir = pgliteDir ?? "memory://";
+
+    if (dir !== "memory://") {
+      const { mkdir } = await import("node:fs/promises");
+
+      await mkdir(dir, { recursive: true });
+    }
     const pg = dir === "memory://" ? new PGlite() : new PGlite(dir);
 
     db = {
@@ -76,10 +82,18 @@ export function getDb(): Promise<Db> {
   if (!globalForDb.chusoftDb) {
     const config = getConfig();
 
-    globalForDb.chusoftDb = openDb({
+    const opening = openDb({
       databaseUrl: config.databaseUrl,
       pgliteDir: config.pgliteDir,
     });
+
+    // Неудачное подключение не запоминаем: следующий запрос попробует снова.
+    opening.catch(() => {
+      if (globalForDb.chusoftDb === opening) {
+        globalForDb.chusoftDb = undefined;
+      }
+    });
+    globalForDb.chusoftDb = opening;
   }
 
   return globalForDb.chusoftDb;
