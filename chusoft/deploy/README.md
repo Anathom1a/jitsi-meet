@@ -10,6 +10,7 @@
 | `web/custom-interface_config.js` | `${CONFIG}/web/custom-interface_config.js` |
 | `../branding/branding.json` | раздавать по `https://meet.chusoft.ru/static/chusoft-branding.json` |
 | `prosody-plugins-custom/mod_chusoft_plan_limits.lua` | `${CONFIG}/prosody/prosody-plugins-custom/` |
+| `prosody-plugins-custom/mod_chusoft_events.lua` | `${CONFIG}/prosody/prosody-plugins-custom/` |
 
 `${CONFIG}` — каталог конфигурации docker-jitsi-meet (по умолчанию `~/.jitsi-meet-cfg`).
 
@@ -64,6 +65,13 @@
 ведёт на `https://meet.chusoft.ru/<комната>?jwt=<токен>`. Гость без токена, который пытается
 начать встречу, попадает на вход в кабинет (`TOKEN_AUTH_URL`).
 
+## Статистика встреч
+
+`mod_chusoft_events` отправляет в кабинет события «вошёл / вышел / встреча закончилась»
+(`POST https://my.chusoft.ru/api/meet/events`, секрет `MEET_EVENTS_SECRET`). Владелец встречи — организатор с
+токеном; служебные участники не учитываются. Без `chusoft_events_url` и `chusoft_events_secret` модуль
+ничего не отправляет. Адрес `/api/meet/events` стоит закрыть в nginx кабинета для всех, кроме сервера Jitsi.
+
 ## Встраивание на сайт (iframe)
 
 Клиенты на тарифе «Бизнес» встраивают встречи через `https://meet.chusoft.ru/external_api.js` и JWT из
@@ -77,6 +85,7 @@ API кабинета (`POST /api/v1/meetings`, см. `/account/developers`). Д�
 
 ```
 lua chusoft/deploy/prosody-plugins-custom/test_chusoft_plan_limits.lua
+lua chusoft/deploy/prosody-plugins-custom/test_chusoft_events.lua
 ```
 
 Тест проверяет логику модуля, но не настоящий Prosody: после развёртывания нужно
