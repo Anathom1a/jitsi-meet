@@ -37,6 +37,8 @@ export interface AppConfig {
   /** Ссылка на оферту, показывается при оплате */
   termsUrl: string;
   privacyUrl: string;
+  /** Согласие на обработку персональных данных (галочка при регистрации) */
+  consentUrl: string;
   /** Длина оплаченного периода, дней */
   periodDays: number;
   /** Сколько дней тариф сохраняется после неудачного автосписания */
@@ -76,8 +78,10 @@ export function getConfig(): AppConfig {
     smtpUser: env.SMTP_USER ?? "",
     smtpPass: env.SMTP_PASS ?? "",
     mailFrom: env.MAIL_FROM ?? "Чусофт встреча <noreply@chusoft.ru>",
-    termsUrl: env.TERMS_URL ?? "https://chusoft.ru/meet/terms",
-    privacyUrl: env.PRIVACY_URL ?? "https://chusoft.ru/meet/privacy",
+    // Общие документы ЧуСофт на chusoft.ru.
+    termsUrl: env.TERMS_URL || "https://chusoft.ru/dokumenty/oferta",
+    privacyUrl: env.PRIVACY_URL || "https://chusoft.ru/dokumenty/politika",
+    consentUrl: env.CONSENT_URL || "https://chusoft.ru/dokumenty/soglasie",
     periodDays: num(env.PERIOD_DAYS, 30),
     graceDays: num(env.GRACE_DAYS, 3),
     trustProxy: env.TRUST_PROXY === "1" || env.TRUST_PROXY === "true",

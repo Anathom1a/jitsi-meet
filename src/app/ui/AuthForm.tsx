@@ -12,10 +12,12 @@ function FieldError({ errors }: { errors?: string[] }) {
 export function AuthForm({
   mode,
   room,
+  consentUrl,
   privacyUrl,
 }: {
   mode: "login" | "register";
   room?: string;
+  consentUrl: string;
   privacyUrl: string;
 }) {
   const [state, action, pending] = useActionState<FormState | undefined, FormData>(
@@ -65,9 +67,13 @@ export function AuthForm({
             <label className="check">
               <input type="checkbox" name="consent" />
               <span>
-                Согласен на обработку персональных данных согласно{" "}
+                Даю{" "}
+                <a href={consentUrl} target="_blank" rel="noreferrer">
+                  согласие на обработку персональных данных
+                </a>{" "}
+                в соответствии с{" "}
                 <a href={privacyUrl} target="_blank" rel="noreferrer">
-                  политике конфиденциальности
+                  политикой конфиденциальности
                 </a>
               </span>
             </label>

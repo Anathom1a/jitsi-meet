@@ -20,5 +20,5 @@ export default async function LoginPage({
     redirect(room ? `/meet/${room}` : "/account");
   }
 
-  return <AuthForm mode="login" room={room} privacyUrl={getConfig().privacyUrl} />;
+  return <AuthForm mode="login" room={room} consentUrl={getConfig().consentUrl} privacyUrl={getConfig().privacyUrl} />;
 }
