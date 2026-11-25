@@ -57,6 +57,7 @@ export async function createMeetToken(
         livestreaming: flag(plan.features.livestreaming),
         transcription: flag(plan.features.transcription),
         hd: flag(plan.features.hd),
+        "noise-pro": flag(plan.features.noisePro),
       },
       plan: {
         name: plan.id,

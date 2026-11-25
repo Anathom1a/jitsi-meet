@@ -11,6 +11,8 @@ export interface PlanFeatures {
   transcription: boolean;
   /** Видео 1080p и демонстрация экрана до 30 кадров/с (модуль premium-quality в chusoft-meet) */
   hd: boolean;
+  /** Шумоподавление Pro на нейросети DeepFilterNet3 вместо стандартного RNNoise */
+  noisePro: boolean;
 }
 
 export interface Plan {
@@ -33,7 +35,7 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 0,
     maxParticipants: 10,
     maxDurationMin: 40,
-    features: { recording: false, livestreaming: false, transcription: false, hd: false },
+    features: { recording: false, livestreaming: false, transcription: false, hd: false, noisePro: false },
     highlights: ["До 10 участников", "Встреча до 40 минут", "Демонстрация экрана и чат"],
   },
   pro: {
@@ -42,8 +44,8 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 490,
     maxParticipants: 100,
     maxDurationMin: 0,
-    features: { recording: true, livestreaming: false, transcription: false, hd: true },
-    highlights: ["До 100 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Запись встреч"],
+    features: { recording: true, livestreaming: false, transcription: false, hd: true, noisePro: true },
+    highlights: ["До 100 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Шумоподавление Pro", "Запись встреч"],
   },
   business: {
     id: "business",
@@ -51,8 +53,8 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 1490,
     maxParticipants: 200,
     maxDurationMin: 0,
-    features: { recording: true, livestreaming: true, transcription: false, hd: true },
-    highlights: ["До 200 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Запись и трансляции"],
+    features: { recording: true, livestreaming: true, transcription: false, hd: true, noisePro: true },
+    highlights: ["До 200 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Шумоподавление Pro", "Запись и трансляции"],
   },
 };
 
