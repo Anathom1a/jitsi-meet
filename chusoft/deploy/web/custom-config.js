@@ -16,6 +16,6 @@ config.analytics = { disabled: true };
 config.deeplinking = { disabled: true };
 config.legalUrls = {
     helpCentre: 'https://chusoft.ru/meet/help',
-    privacy: 'https://chusoft.ru/meet/privacy',
-    terms: 'https://chusoft.ru/meet/terms'
+    privacy: 'https://my.chusoft.ru/privacy',
+    terms: 'https://my.chusoft.ru/terms'
 };

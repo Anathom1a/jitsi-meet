@@ -1412,8 +1412,8 @@ var config = {
     // The terms, privacy and help centre URL's.
     legalUrls: {
         helpCentre: 'https://chusoft.ru/meet/help',
-        privacy: 'https://chusoft.ru/meet/privacy',
-        terms: 'https://chusoft.ru/meet/terms'
+        privacy: 'https://my.chusoft.ru/privacy',
+        terms: 'https://my.chusoft.ru/terms'
     },
 
     // A property to disable the right click context menu for localVideo
