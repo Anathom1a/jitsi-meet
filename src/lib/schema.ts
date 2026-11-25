@@ -159,4 +159,30 @@ export const MIGRATIONS: string[] = [
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   );
   `,
+  `
+  -- Статистика встреч: события присылает Prosody (mod_chusoft_events).
+  -- Владелец — организатор с токеном (или владелец ключа API для встраивания).
+  CREATE TABLE meetings (
+    id BIGSERIAL PRIMARY KEY,
+    meeting_key TEXT NOT NULL UNIQUE,
+    room TEXT NOT NULL,
+    owner_user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+    started_at TIMESTAMPTZ NOT NULL,
+    ended_at TIMESTAMPTZ,
+    peak_participants INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX meetings_owner_idx ON meetings (owner_user_id, started_at DESC);
+
+  CREATE TABLE meeting_participants (
+    id BIGSERIAL PRIMARY KEY,
+    meeting_id BIGINT NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,
+    occupant_key TEXT NOT NULL,
+    name TEXT,
+    user_id BIGINT,
+    joined_at TIMESTAMPTZ NOT NULL,
+    left_at TIMESTAMPTZ,
+    UNIQUE (meeting_id, occupant_key)
+  );
+  CREATE INDEX meeting_participants_user_idx ON meeting_participants (user_id);
+  `,
 ];

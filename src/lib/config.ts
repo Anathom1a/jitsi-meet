@@ -31,6 +31,8 @@ export interface AppConfig {
   telegramBotUsername: string;
   /** Секрет вебхука: Telegram присылает его в X-Telegram-Bot-Api-Secret-Token. */
   telegramWebhookSecret: string;
+  /** Секрет, с которым Prosody (mod_chusoft_events) присылает события встреч. */
+  meetEventsSecret: string;
   /** SMTP для писем. Пусто — письма в тестовый ящик /dev/mail (только разработка). */
   smtpHost: string;
   smtpPort: number;
@@ -81,6 +83,7 @@ export function getConfig(): AppConfig {
     telegramBotToken: env.TELEGRAM_BOT_TOKEN ?? "",
     telegramBotUsername: (env.TELEGRAM_BOT_USERNAME ?? "").replace(/^@/, ""),
     telegramWebhookSecret: env.TELEGRAM_WEBHOOK_SECRET ?? "",
+    meetEventsSecret: env.MEET_EVENTS_SECRET ?? "",
     smtpHost: env.SMTP_HOST ?? "",
     smtpPort: num(env.SMTP_PORT, 465),
     smtpSecure: (env.SMTP_SECURE ?? "true") !== "false",

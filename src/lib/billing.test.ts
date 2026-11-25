@@ -41,6 +41,7 @@ const config: AppConfig = {
   telegramBotToken: "",
   telegramBotUsername: "",
   telegramWebhookSecret: "",
+  meetEventsSecret: "",
   smtpHost: "",
   smtpPort: 465,
   smtpSecure: true,

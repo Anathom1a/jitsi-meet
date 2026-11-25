@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { getGateway } from "@/lib/gateway";
 import { pruneApiRequests } from "@/lib/apiKeys";
 import { pruneLoginAttempts } from "@/lib/loginThrottle";
+import { pruneMeetingStats } from "@/lib/meetingStats";
 import { tryGetMailer } from "@/lib/mailer";
 import { notifyEndedSubscriptions, sendRenewalReminders } from "@/lib/notifications";
 
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
   const ended = mailer ? await notifyEndedSubscriptions(db, mailer, config, now) : 0;
   const prunedLoginAttempts = await pruneLoginAttempts(db, now);
   const prunedApiRequests = await pruneApiRequests(db, now);
+  const prunedMeetings = await pruneMeetingStats(db, now);
 
-  return Response.json({ ...renewals, reminders, ended, prunedLoginAttempts, prunedApiRequests });
+  return Response.json({ ...renewals, reminders, ended, prunedLoginAttempts, prunedApiRequests, prunedMeetings });
 }

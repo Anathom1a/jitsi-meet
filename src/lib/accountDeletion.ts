@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import type { AppConfig } from "./config";
 import type { Db } from "./db";
 import { escapeHtml, type Mailer } from "./mailer";
+import { eraseUserMeetingData } from "./meetingStats";
 import { type User, verifyPassword } from "./users";
 
 export type DeleteAccountResult = "deleted" | "wrong-password";
@@ -11,7 +12,8 @@ export type DeleteAccountResult = "deleted" | "wrong-password";
  * Удаление аккаунта по запросу пользователя (152-ФЗ).
  *
  * Персональные данные стираются: email и имя заменяются заглушкой, пароль — случайным хешем,
- * удаляются сессии, токены, подписка (с сохранённым способом оплаты), постоянная комната, ключи API, привязка Telegram
+ * удаляются сессии, токены, подписка (с сохранённым способом оплаты), постоянная комната, ключи API, привязка Telegram, статистика встреч
+ * (в чужих встречах имя обезличивается)
  * и попытки входа.
  * Записи о платежах остаются без персональных данных: их нужно хранить для бухгалтерии.
  * После удаления этот email можно зарегистрировать заново.
@@ -30,6 +32,7 @@ export async function deleteAccount(
 
   await db.query("DELETE FROM subscriptions WHERE user_id = $1", [user.id]);
   await db.query("DELETE FROM personal_rooms WHERE user_id = $1", [user.id]);
+  await eraseUserMeetingData(db, user.id);
   await db.query("DELETE FROM api_keys WHERE user_id = $1", [user.id]);
   await db.query("DELETE FROM telegram_links WHERE user_id = $1", [user.id]);
   await db.query("DELETE FROM telegram_link_tokens WHERE user_id = $1", [user.id]);

@@ -174,6 +174,16 @@ export default async function AccountPage({
 
       <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
         <span>
+          <b>Статистика встреч</b>
+          <span className="muted"> — сколько встреч, кто приходил и сколько был, выгрузка в Excel.</span>
+        </span>
+        <a href="/account/stats" className="btn btn-secondary">
+          Открыть статистику
+        </a>
+      </section>
+
+      <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
+        <span>
           <b>Telegram-бот</b>
           <span className="muted">
             {telegramLink
