@@ -335,3 +335,18 @@ td {
   flex-wrap: wrap;
   justify-content: space-between;
 }
+
+.legal-code pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.legal-code h3 {
+  font-size: 16px;
+  margin: 20px 0 8px;
+}

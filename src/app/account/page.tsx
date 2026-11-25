@@ -161,6 +161,16 @@ export default async function AccountPage({
         )}
       </section>
 
+      <section className="card row" style={{ marginBottom: 32, justifyContent: "space-between" }}>
+        <span>
+          <b>Встраивание на сайт</b>
+          <span className="muted"> — встречи в вашем сайте, CRM или кабинете учеников через API и iframe.</span>
+        </span>
+        <a href="/account/developers" className="btn btn-secondary">
+          Для разработчиков
+        </a>
+      </section>
+
       <h2>Тарифы</h2>
       <div className="plans" style={{ marginBottom: 32 }}>
         {PLAN_ORDER.map((id) => {

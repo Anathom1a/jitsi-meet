@@ -5,10 +5,12 @@ import { redirect } from "next/navigation";
 import * as z from "zod";
 
 import { deleteAccount } from "@/lib/accountDeletion";
+import { API_KEY_MAX_ACTIVE, createApiKey, revokeApiKey } from "@/lib/apiKeys";
 import { BillingError, getAccount, setAutoRenew, startCheckout } from "@/lib/billing";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { getGateway } from "@/lib/gateway";
+import { EMBED_PLANS } from "@/lib/embed";
 import { requestEmailChange } from "@/lib/emailChange";
 import { sendVerificationEmail } from "@/lib/emailVerification";
 import { checkLoginAllowed, formatRetryAfter, recordLoginAttempt } from "@/lib/loginThrottle";
@@ -371,6 +373,40 @@ export async function releasePersonalRoom(): Promise<void> {
 
   await releaseRoom(await getDb(), user.id);
   redirect("/account?notice=room-released");
+}
+
+export interface ApiKeyFormState extends FormState {
+  /** Новый ключ — показывается один раз. */
+  key?: string;
+}
+
+export async function createApiKeyAction(
+  _prev: ApiKeyFormState | undefined,
+  formData: FormData,
+): Promise<ApiKeyFormState> {
+  const user = await requireUser();
+  const db = await getDb();
+  const { planId } = await getAccount(db, getConfig(), user.id);
+
+  if (!EMBED_PLANS.includes(planId)) {
+    return { error: "Встраивание доступно на тарифе «Бизнес»." };
+  }
+  const result = await createApiKey(db, user.id, String(formData.get("name") ?? ""));
+
+  if ("error" in result) {
+    return result.error === "limit"
+      ? { error: `Не больше ${API_KEY_MAX_ACTIVE} активных ключей. Отзовите ненужный.` }
+      : { fieldErrors: { name: ["Укажите название ключа, например «Сайт школы»"] } };
+  }
+
+  return { key: result.key };
+}
+
+export async function revokeApiKeyAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+
+  await revokeApiKey(await getDb(), user.id, String(formData.get("id") ?? ""));
+  redirect("/account/developers?notice=revoked");
 }
 
 /** Только для заглушки оплаты в разработке. */

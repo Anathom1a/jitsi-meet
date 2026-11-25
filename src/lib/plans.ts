@@ -54,7 +54,7 @@ export const PLANS: Record<PlanId, Plan> = {
     maxParticipants: 200,
     maxDurationMin: 0,
     features: { recording: true, livestreaming: true, transcription: false, hd: true, noisePro: true },
-    highlights: ["До 200 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Шумоподавление Pro", "Постоянная комната", "Запись и трансляции"],
+    highlights: ["До 200 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Шумоподавление Pro", "Постоянная комната", "Встраивание на сайт", "Запись и трансляции"],
   },
 };
 

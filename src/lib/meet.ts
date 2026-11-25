@@ -41,10 +41,15 @@ function flag(value: boolean): "true" | "false" {
 export async function createMeetToken(
   config: AppConfig,
   input: {
-    user: User;
+    /** Пользователь кабинета или участник встраивания (без аккаунта). */
+    user: Pick<User, "id" | "name"> & { email?: string };
     plan: Plan;
     room: string;
     now?: Date;
+    /** false — участник без прав модератора (гостевой токен встраивания). По умолчанию true. */
+    moderator?: boolean;
+    /** Срок жизни токена, секунд. По умолчанию MEET_TOKEN_TTL_SEC. */
+    ttlSec?: number;
     /** Настройки постоянной комнаты владельца: применяет Prosody (mod_chusoft_plan_limits). */
     personalRoom?: { lobby: boolean; password: string | null };
   },
@@ -58,7 +63,12 @@ export async function createMeetToken(
   return new SignJWT({
     room: input.room,
     context: {
-      user: { id: user.id, name: user.name, email: user.email, moderator: "true" },
+      user: {
+        id: user.id,
+        name: user.name,
+        ...(user.email ? { email: user.email } : {}),
+        moderator: flag(input.moderator ?? true),
+      },
       features: {
         recording: flag(plan.features.recording),
         livestreaming: flag(plan.features.livestreaming),
@@ -87,7 +97,7 @@ export async function createMeetToken(
     .setSubject(config.meetDomain)
     .setIssuedAt(now)
     .setNotBefore(now - 60)
-    .setExpirationTime(now + config.meetTokenTtlSec)
+    .setExpirationTime(now + (input.ttlSec ?? config.meetTokenTtlSec))
     .sign(new TextEncoder().encode(config.jwtAppSecret));
 }
 

@@ -120,4 +120,25 @@ export const MIGRATIONS: string[] = [
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   );
   `,
+  `
+  -- Ключи API для встраивания на сайт. Секрет хранится только в виде SHA-256.
+  CREATE TABLE api_keys (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    prefix TEXT NOT NULL UNIQUE,
+    secret_hash TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    last_used_at TIMESTAMPTZ,
+    revoked_at TIMESTAMPTZ
+  );
+  CREATE INDEX api_keys_user_idx ON api_keys (user_id);
+
+  -- Запросы к API для ограничения частоты; старше суток удаляются по cron.
+  CREATE TABLE api_requests (
+    key_id BIGINT NOT NULL REFERENCES api_keys(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX api_requests_key_idx ON api_requests (key_id, created_at DESC);
+  `,
 ];
