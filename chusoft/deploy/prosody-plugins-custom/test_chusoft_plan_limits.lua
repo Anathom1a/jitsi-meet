@@ -13,8 +13,12 @@ package.loaded["util.jid"] = {
         local node, host = j:match("^([^@/]+)@([^/]+)");
         if node then return node, host; end
         return nil, j:match("^([^/]+)");
-    end
+    end,
+    node = function (j) return j and j:match("^([^@/]+)@") or nil; end
 };
+
+local fired = {};
+_G.prosody = { events = { fire_event = function (name, data) table.insert(fired, { name = name, room = data.room }); end } };
 
 local function stanza_builder(name, attr)
     local s = { name = name, attr = attr or {}, children = {} };
@@ -74,6 +78,8 @@ local function new_room(name)
     end
     function room:broadcast_message(m) table.insert(self.messages, m.children[1].textv); end
     function room:destroy(_, reason) self.destroyed = reason; hooks["muc-room-destroyed"]({ room = self }); end
+    function room:get_password() return self.password; end
+    function room:set_password(p) self.password = p; end
     return room;
 end
 
@@ -86,13 +92,14 @@ local function join(room, user, session)
     if blocked then return false, replies[1]; end
     local occ = { nick = room.jid .. "/" .. user, bare_jid = "user-" .. user .. "@meet.chusoft.ru" };
     table.insert(room.occupants, occ);
-    hooks["muc-occupant-joined"]({ room = room, occupant = occ });
+    hooks["muc-occupant-joined"]({ room = room, occupant = occ, origin = origin });
     return true;
 end
 
-local function token_session(plan)
+local function token_session(plan, room_claim, personal)
     local s = {};
-    global_hooks["jitsi-authentication-token-verified"]({ session = s, claims = { context = { plan = plan } } });
+    global_hooks["jitsi-authentication-token-verified"]({ session = s,
+        claims = { room = room_claim, context = { plan = plan, chusoft_room = personal } } });
     return s;
 end
 
@@ -149,6 +156,28 @@ join(r4, "host", token_session({ name = "free", max_participants = 10, max_durat
 r4:destroy(nil, "everyone left");
 now = now + 1; run_timers();
 check(#timers == 0, "early: timer stops when room is destroyed");
+
+-- 6. Постоянная комната: владелец включает пароль и зал ожидания один раз.
+timers = {};
+local pro = { name = "pro", max_participants = 100, max_duration_min = 0 };
+local r5 = new_room("anna");
+check(join(r5, "guest1"), "personal: guest before owner joins freely");
+local owner = token_session(pro, "Anna", { lobby = true, password = "1234" });
+join(r5, "anna", owner);
+check(r5.password == "1234", "personal: owner sets room password");
+check(#fired == 1 and fired[1].name == "create-lobby-room" and fired[1].room == r5, "personal: lobby created");
+join(r5, "anna2", owner);
+check(#fired == 1, "personal: settings applied once");
+
+-- 7. Токен от другой комнаты ничего не меняет.
+local r6 = new_room("planerka");
+join(r6, "anna", token_session(pro, "anna", { lobby = true, password = "1234" }));
+check(r6.password == nil and #fired == 1, "personal: settings only for the claimed room");
+
+-- 8. Без зала ожидания и пароля.
+local r7 = new_room("boris");
+join(r7, "boris", token_session(pro, "boris", { lobby = false }));
+check(r7.password == nil and #fired == 1, "personal: lobby off, no password");
 
 print(failures == 0 and "ALL PASSED" or (failures .. " FAILED"));
 os.exit(failures == 0 and 0 or 1);

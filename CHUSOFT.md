@@ -36,6 +36,7 @@ git log --oneline master..chusoft
 | Заголовок окна второго экрана | `react/features/multi-screen/functions.web.ts` |
 | Качество по тарифу: 1080p камера и экран до 30 кадров/с, если в JWT `features.hd = "true"` | `react/features/premium-quality/` (новый модуль), подключение в `react/features/app/middlewares.any.ts` |
 | Шумоподавление Pro: DeepFilterNet3 (нейросеть, WebAssembly) вместо RNNoise, если в JWT `features["noise-pro"] = "true"`; при ошибке или слабом устройстве — автоматически RNNoise | `react/features/stream-effects/noise-suppression/` (`DeepFilterWorklet.ts`, `NoiseSuppressionEffect.ts`, `deepfilter/`), `resources/deepfilter/`, `webpack.config.js`, `Makefile`, сборка — `chusoft/scripts/build-deepfilter.ps1` |
+| Постоянные комнаты: зал ожидания и пароль из JWT владельца (`context.chusoft_room`) включаются, когда владелец входит | `chusoft/deploy/prosody-plugins-custom/mod_chusoft_plan_limits.lua` |
 | Качество нельзя поднять через адрес ссылки (`#config.resolution=…`) | `react/features/base/config/configWhitelist.ts` |
 
 ## Каталог `chusoft/`

@@ -40,7 +40,8 @@
   "context": {
     "user": { "id": "u_123", "name": "Иван Петров", "email": "ivan@example.ru", "moderator": true },
     "features": { "recording": "true", "livestreaming": "false", "transcription": "false", "hd": "true", "noise-pro": "true" },
-    "plan": { "name": "pro", "max_participants": 100, "max_duration_min": 0 }
+    "plan": { "name": "pro", "max_participants": 100, "max_duration_min": 0 },
+    "chusoft_room": { "lobby": true, "password": "1234" }
   }
 }
 ```
@@ -54,6 +55,10 @@
 - `context.plan` читает модуль `mod_chusoft_plan_limits`: лимит участников и длительности,
   `0` — без ограничения. Гости заходят без токена; комната получает лучший тариф среди
   вошедших владельцев токенов, иначе действуют `chusoft_default_*` из конфига Prosody.
+
+`context.chusoft_room` есть только в токене владельца постоянной комнаты: когда он входит, модуль
+`mod_chusoft_plan_limits` ставит пароль и включает зал ожидания (нужен `ENABLE_LOBBY=1`). Гости, вошедшие
+раньше владельца, остаются во встрече. Чужую постоянную комнату кабинет открывает без токена.
 
 Токены выдаёт кабинет из репозитория `chusoft-billing` (https://my.chusoft.ru): кнопка «Начать встречу»
 ведёт на `https://meet.chusoft.ru/<комната>?jwt=<токен>`. Гость без токена, который пытается

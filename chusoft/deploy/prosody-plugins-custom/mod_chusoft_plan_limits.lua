@@ -9,6 +9,9 @@
 --   }
 --
 -- 0 или отсутствие значения означает «без ограничения».
+--
+-- Постоянная комната (context.chusoft_room = { lobby = true, password = "1234" }) — токен владельца:
+-- когда владелец входит в свою комнату, модуль включает зал ожидания и пароль.
 -- Комната получает лучший тариф среди вошедших в неё владельцев токенов:
 -- если платный организатор зайдёт позже гостей, лимиты комнаты повысятся.
 -- Пока в комнате нет ни одного владельца токена, действуют лимиты по умолчанию
@@ -86,7 +89,36 @@ module:hook_global("jitsi-authentication-token-verified", function (event)
             max_duration_min = to_limit(plan.max_duration_min);
         };
     end
+
+    -- Постоянная комната владельца: настройки действуют только в комнате из claim room.
+    local personal = claims and claims.context and claims.context.chusoft_room;
+
+    if type(personal) == "table" and type(claims.room) == "string" then
+        session.chusoft_room = {
+            room = claims.room:lower();
+            lobby = personal.lobby == true or personal.lobby == "true";
+            password = type(personal.password) == "string" and personal.password ~= "" and personal.password or nil;
+        };
+    end
 end);
+
+-- Зал ожидания и пароль постоянной комнаты включаются, когда в неё входит владелец (один раз на комнату).
+-- Гости, вошедшие раньше владельца, остаются во встрече.
+local function apply_personal_room(room, settings)
+    if room._data.chusoft_room_applied or jid.node(room.jid) ~= settings.room then
+        return;
+    end
+    room._data.chusoft_room_applied = true;
+
+    if settings.password and not room:get_password() then
+        room:set_password(settings.password);
+    end
+    if settings.lobby and not room._data.lobbyroom then
+        prosody.events.fire_event("create-lobby-room", { room = room });
+    end
+    module:log("info", "Personal room %s: lobby=%s password=%s", room.jid, tostring(settings.lobby),
+        settings.password and "set" or "none");
+end
 
 local function get_room_limits(room)
     local limits = room._data.chusoft_limits;
@@ -212,6 +244,10 @@ module:hook("muc-occupant-joined", function (event)
         room._data.chusoft_started = os.time();
     end
     start_duration_timer(room);
+
+    if event.origin and event.origin.chusoft_room then
+        apply_personal_room(room, event.origin.chusoft_room);
+    end
 end);
 
 -- Комната закрыта (все вышли или её завершили): останавливаем таймер.
