@@ -76,9 +76,8 @@ export function getConfig(): AppConfig {
     smtpUser: env.SMTP_USER ?? "",
     smtpPass: env.SMTP_PASS ?? "",
     mailFrom: env.MAIL_FROM ?? "Чусофт встреча <noreply@chusoft.ru>",
-    // По умолчанию — страницы самого кабинета (/terms, /privacy).
-    termsUrl: env.TERMS_URL || "/terms",
-    privacyUrl: env.PRIVACY_URL || "/privacy",
+    termsUrl: env.TERMS_URL ?? "https://chusoft.ru/meet/terms",
+    privacyUrl: env.PRIVACY_URL ?? "https://chusoft.ru/meet/privacy",
     periodDays: num(env.PERIOD_DAYS, 30),
     graceDays: num(env.GRACE_DAYS, 3),
     trustProxy: env.TRUST_PROXY === "1" || env.TRUST_PROXY === "true",
