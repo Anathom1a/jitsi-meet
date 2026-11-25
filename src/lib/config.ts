@@ -1,0 +1,65 @@
+/**
+ * Настройки из переменных окружения. Читаются при каждом вызове,
+ * чтобы тесты могли подменять окружение.
+ */
+export interface AppConfig {
+  /** Публичный адрес кабинета, например https://my.chusoft.ru */
+  appUrl: string;
+  /** Адрес Чусофт встречи (Jitsi), например https://meet.chusoft.ru */
+  meetUrl: string;
+  /** XMPP-домен Jitsi, попадает в claim `sub` токена */
+  meetDomain: string;
+  /** Должен совпадать с JWT_APP_ID в docker-jitsi-meet */
+  jwtAppId: string;
+  /** Должен совпадать с JWT_APP_SECRET в docker-jitsi-meet */
+  jwtAppSecret: string;
+  /** Срок жизни токена встречи, секунд */
+  meetTokenTtlSec: number;
+  /** postgres://... — продакшен. Пусто — встроенный PGlite. */
+  databaseUrl: string;
+  /** Каталог PGlite или memory:// */
+  pgliteDir: string;
+  yookassaShopId: string;
+  yookassaSecretKey: string;
+  /** Код ставки НДС для чека 54-ФЗ: 1 — без НДС (УСН). Уточнить у бухгалтера. */
+  yookassaVatCode: number;
+  /** Секрет для POST /api/cron/renew */
+  cronSecret: string;
+  /** Ссылка на оферту, показывается при оплате */
+  termsUrl: string;
+  privacyUrl: string;
+  /** Длина оплаченного периода, дней */
+  periodDays: number;
+  /** Сколько дней тариф сохраняется после неудачного автосписания */
+  graceDays: number;
+  isProduction: boolean;
+}
+
+function num(value: string | undefined, fallback: number): number {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+export function getConfig(): AppConfig {
+  const env = process.env;
+
+  return {
+    appUrl: (env.APP_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+    meetUrl: (env.MEET_URL ?? "https://meet.chusoft.ru").replace(/\/$/, ""),
+    meetDomain: env.MEET_DOMAIN ?? "meet.chusoft.ru",
+    jwtAppId: env.JWT_APP_ID ?? "chusoft-meet",
+    jwtAppSecret: env.JWT_APP_SECRET ?? "",
+    meetTokenTtlSec: num(env.MEET_TOKEN_TTL_SEC, 24 * 60 * 60),
+    databaseUrl: env.DATABASE_URL ?? "",
+    pgliteDir: env.PGLITE_DIR ?? "./data/pglite",
+    yookassaShopId: env.YOOKASSA_SHOP_ID ?? "",
+    yookassaSecretKey: env.YOOKASSA_SECRET_KEY ?? "",
+    yookassaVatCode: num(env.YOOKASSA_VAT_CODE, 1),
+    cronSecret: env.CRON_SECRET ?? "",
+    termsUrl: env.TERMS_URL ?? "https://chusoft.ru/meet/terms",
+    privacyUrl: env.PRIVACY_URL ?? "https://chusoft.ru/meet/privacy",
+    periodDays: num(env.PERIOD_DAYS, 30),
+    graceDays: num(env.GRACE_DAYS, 3),
+    isProduction: env.NODE_ENV === "production",
+  };
+}

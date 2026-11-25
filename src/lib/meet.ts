@@ -1,0 +1,79 @@
+import { SignJWT } from "jose";
+import { randomBytes } from "node:crypto";
+
+import type { AppConfig } from "./config";
+import type { Plan } from "./plans";
+import type { User } from "./users";
+
+/**
+ * Имя комнаты Jitsi: латиница в нижнем регистре, цифры и дефис, 3–64 символа.
+ * Возвращает null, если из ввода не получается корректное имя.
+ */
+export function sanitizeRoomName(input: string): string | null {
+  const room = input
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  return room.length >= 3 && room.length <= 64 ? room : null;
+}
+
+const WORDS = ["vstrecha", "sozvon", "planerka", "obsuzhdenie", "razgovor"];
+
+export function generateRoomName(): string {
+  const word = WORDS[randomBytes(1)[0] % WORDS.length];
+  const suffix = randomBytes(6).toString("hex");
+
+  return `${word}-${suffix.slice(0, 4)}-${suffix.slice(4, 8)}-${suffix.slice(8)}`;
+}
+
+function flag(value: boolean): "true" | "false" {
+  return value ? "true" : "false";
+}
+
+/**
+ * JWT организатора для Jitsi: формат из chusoft-meet/chusoft/deploy/README.md.
+ * Подписывается общим секретом JWT_APP_SECRET (HS256).
+ */
+export async function createMeetToken(
+  config: AppConfig,
+  input: { user: User; plan: Plan; room: string; now?: Date },
+): Promise<string> {
+  if (!config.jwtAppSecret) {
+    throw new Error("JWT_APP_SECRET не задан");
+  }
+  const now = Math.floor((input.now ?? new Date()).getTime() / 1000);
+  const { plan, user } = input;
+
+  return new SignJWT({
+    room: input.room,
+    context: {
+      user: { id: user.id, name: user.name, email: user.email, moderator: "true" },
+      features: {
+        recording: flag(plan.features.recording),
+        livestreaming: flag(plan.features.livestreaming),
+        transcription: flag(plan.features.transcription),
+      },
+      plan: {
+        name: plan.id,
+        max_participants: plan.maxParticipants,
+        max_duration_min: plan.maxDurationMin,
+      },
+    },
+  })
+    .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+    .setIssuer(config.jwtAppId)
+    .setAudience(config.jwtAppId)
+    .setSubject(config.meetDomain)
+    .setIssuedAt(now)
+    .setNotBefore(now - 60)
+    .setExpirationTime(now + config.meetTokenTtlSec)
+    .sign(new TextEncoder().encode(config.jwtAppSecret));
+}
+
+export function meetingUrl(config: AppConfig, room: string, token: string): string {
+  return `${config.meetUrl}/${encodeURIComponent(room)}?jwt=${encodeURIComponent(token)}`;
+}

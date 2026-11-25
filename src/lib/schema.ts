@@ -1,0 +1,52 @@
+/**
+ * Миграции схемы. Только добавлять новые элементы в конец массива,
+ * уже применённые не менять.
+ */
+export const MIGRATIONS: string[] = [
+  `
+  CREATE TABLE users (
+    id BIGSERIAL PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE TABLE sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX sessions_user_id_idx ON sessions (user_id);
+
+  -- Одна подписка на пользователя. Нет строки — бесплатный тариф.
+  CREATE TABLE subscriptions (
+    user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    plan_id TEXT NOT NULL,
+    -- active: оплачено; past_due: автосписание не прошло, идёт льготный период
+    status TEXT NOT NULL,
+    current_period_end TIMESTAMPTZ NOT NULL,
+    auto_renew BOOLEAN NOT NULL DEFAULT true,
+    -- id сохранённого способа оплаты в ЮKassa для автосписаний
+    payment_method_id TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  CREATE TABLE payments (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    plan_id TEXT NOT NULL,
+    -- initial: первая оплата пользователем; renewal: автосписание
+    kind TEXT NOT NULL,
+    amount_kopecks INTEGER NOT NULL,
+    -- pending | succeeded | canceled
+    status TEXT NOT NULL,
+    provider_payment_id TEXT UNIQUE,
+    idempotence_key TEXT NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX payments_user_id_idx ON payments (user_id, created_at DESC);
+  `,
+];
