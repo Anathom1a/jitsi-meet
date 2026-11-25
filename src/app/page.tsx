@@ -1,69 +1,43 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
 
-export default function Home() {
+import { PlanCard } from "./ui/PlanCard";
+
+import { PLAN_ORDER, PLANS } from "@/lib/plans";
+import { getCurrentUser } from "@/lib/session";
+
+export default async function Home() {
+  const user = await getCurrentUser();
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
+    <>
+      <section className="hero">
+        <h1>Видеовстречи в браузере без установки</h1>
+        <p>
+          Чусофт встреча — созвоны, планёрки и вебинары по одной ссылке. Гостям не нужна регистрация, данные хранятся в
+          России.
+        </p>
+        <div className="row" style={{ justifyContent: "center" }}>
+          <Link href={user ? "/account" : "/register"} className="btn">
+            {user ? "Создать встречу" : "Начать бесплатно"}
+          </Link>
+          <a href="#plans" className="btn btn-secondary">
+            Тарифы
           </a>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section id="plans">
+        <h2>Тарифы</h2>
+        <div className="plans">
+          {PLAN_ORDER.map((id) => (
+            <PlanCard key={id} plan={PLANS[id]}>
+              <Link href={user ? "/account" : "/register"} className={id === "free" ? "btn btn-secondary" : "btn"}>
+                {id === "free" ? "Начать бесплатно" : "Подключить"}
+              </Link>
+            </PlanCard>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

@@ -42,3 +42,7 @@ next-env.d.ts
 
 # local database (PGlite)
 /data/
+!.env.example
+
+# local tool settings
+/.claude/
