@@ -48,5 +48,5 @@ git log --oneline master..chusoft
 ## Что ещё не сделано
 
 - финальный логотип (сейчас временный значок «Ч» и цвет #1E5BD8);
-- страница помощи `chusoft.ru/meet/help` (оферта и политика — в кабинете: `my.chusoft.ru/terms`, `/privacy`);
+- страница помощи `chusoft.ru/meet/help` (оферта и политика — общие документы на `chusoft.ru/dokumenty`);
 - проверка модуля лимитов на настоящем Prosody.
