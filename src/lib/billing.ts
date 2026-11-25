@@ -25,7 +25,14 @@ export interface Account {
   inGracePeriod: boolean;
 }
 
-export class BillingError extends Error {}
+export class BillingError extends Error {
+  constructor(
+    message: string,
+    readonly code: "plan" | "email-not-verified" | "provider" = "plan",
+  ) {
+    super(message);
+  }
+}
 
 const PAYMENT_COLUMNS =
   "id::text AS id, user_id::text AS user_id, plan_id, kind, amount_kopecks, status, provider_payment_id, created_at";
@@ -123,6 +130,10 @@ export async function startCheckout(
   if (!isPlanId(input.planId) || !isPaid(getPlan(input.planId))) {
     throw new BillingError("Этот тариф нельзя оплатить");
   }
+  // На этот адрес уходит чек по 54-ФЗ, поэтому он должен быть настоящим.
+  if (!input.user.emailVerified) {
+    throw new BillingError("Сначала подтвердите email", "email-not-verified");
+  }
   const plan = getPlan(input.planId);
   const { rowId, idempotenceKey } = await insertPayment(db, {
     userId: input.user.id,
@@ -142,7 +153,7 @@ export async function startCheckout(
   const confirmationUrl = payment.confirmation?.confirmation_url;
 
   if (!confirmationUrl) {
-    throw new BillingError("ЮKassa не вернула страницу оплаты");
+    throw new BillingError("ЮKassa не вернула страницу оплаты", "provider");
   }
 
   return { paymentId: rowId, confirmationUrl };
@@ -235,9 +246,9 @@ export async function renewDueSubscriptions(
   config: AppConfig,
   now = new Date(),
 ): Promise<{ attempted: number; activated: number; failed: number }> {
-  const due = await db.query<Subscription & { email: string; name: string }>(
+  const due = await db.query<Subscription & { email: string; name: string; email_verified: boolean }>(
     `SELECT s.user_id::text AS user_id, s.plan_id, s.status, s.current_period_end, s.auto_renew,
-            s.payment_method_id, u.email, u.name
+            s.payment_method_id, u.email, u.name, (u.email_verified_at IS NOT NULL) AS email_verified
        FROM subscriptions s JOIN users u ON u.id = s.user_id
       WHERE s.auto_renew
         AND s.payment_method_id IS NOT NULL
@@ -261,7 +272,12 @@ export async function renewDueSubscriptions(
     if (!isPaid(plan)) {
       continue;
     }
-    const user: User = { id: String(sub.user_id), email: sub.email, name: sub.name };
+    const user: User = {
+      id: String(sub.user_id),
+      email: sub.email,
+      name: sub.name,
+      emailVerified: sub.email_verified,
+    };
     const { rowId, idempotenceKey } = await insertPayment(db, { userId: user.id, plan, kind: "renewal", now });
     const request = buildPaymentRequest(config, { user, plan, rowId, kind: "renewal" });
 

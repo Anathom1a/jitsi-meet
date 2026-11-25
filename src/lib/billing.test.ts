@@ -14,7 +14,15 @@ import { type Db, openDb } from "./db";
 import { createMeetToken, generateRoomName, sanitizeRoomName } from "./meet";
 import { PLANS } from "./plans";
 import { DAY_MS, effectivePlanId, nextPeriodEnd } from "./subscription";
-import { createSession, createUser, deleteSession, getUserBySession, type User, verifyCredentials } from "./users";
+import {
+  createSession,
+  createUser,
+  deleteSession,
+  getUserBySession,
+  markEmailVerified,
+  type User,
+  verifyCredentials,
+} from "./users";
 import { MockGateway } from "./yookassa";
 
 const config: AppConfig = {
@@ -51,6 +59,8 @@ beforeEach(async () => {
   db = await openDb({ pgliteDir: "memory://" });
   gateway = new MockGateway(config.appUrl);
   user = (await createUser(db, { email: "Ivan@Example.ru", name: "Иван", password: "secret123" }))!;
+  await markEmailVerified(db, user.id);
+  user = { ...user, emailVerified: true };
 });
 
 afterEach(async () => {
@@ -97,6 +107,9 @@ describe("subscription rules", () => {
 describe("users and sessions", () => {
   it("normalizes email, rejects duplicates and wrong passwords", async () => {
     expect(user.email).toBe("ivan@example.ru");
+    expect((await createUser(db, { email: "new@example.ru", name: "Новый", password: "secret123" }))?.emailVerified).toBe(
+      false,
+    );
     expect(await createUser(db, { email: "ivan@example.ru", name: "X", password: "secret123" })).toBeNull();
     expect(await verifyCredentials(db, "IVAN@example.ru", "secret123")).toMatchObject({ id: user.id });
     expect(await verifyCredentials(db, "ivan@example.ru", "wrong")).toBeNull();
@@ -159,6 +172,14 @@ describe("checkout and webhook", () => {
     gateway.complete(providerId, false);
     expect(await processPaymentUpdate(db, gateway, config, providerId, new Date())).toBe("canceled");
     expect((await getAccount(db, config, user.id)).planId).toBe("free");
+  });
+
+  it("requires a verified email before payment", async () => {
+    await expect(
+      startCheckout(db, gateway, config, { user: { ...user, emailVerified: false }, planId: "pro" }),
+    ).rejects.toMatchObject({ code: "email-not-verified" });
+    expect(gateway.requests).toHaveLength(0);
+    expect(await listPayments(db, user.id)).toHaveLength(0);
   });
 
   it("refuses to sell the free plan or unknown plans", async () => {

@@ -8,6 +8,8 @@ export interface User {
   id: string;
   email: string;
   name: string;
+  /** Email подтверждён по ссылке из письма. */
+  emailVerified: boolean;
 }
 
 interface UserRow extends User {
@@ -16,6 +18,9 @@ interface UserRow extends User {
 
 export const SESSION_TTL_DAYS = 30;
 
+/** Столбцы пользователя для SELECT/RETURNING (алиас таблицы — u). */
+const USER_COLUMNS = `u.id::text AS id, u.email, u.name, (u.email_verified_at IS NOT NULL) AS "emailVerified"`;
+
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
@@ -23,9 +28,9 @@ export function normalizeEmail(email: string): string {
 export async function createUser(db: Db, input: { email: string; name: string; password: string }): Promise<User | null> {
   const hash = await bcrypt.hash(input.password, 10);
   const rows = await db.query<User>(
-    `INSERT INTO users (email, name, password_hash) VALUES ($1, $2, $3)
+    `INSERT INTO users AS u (email, name, password_hash) VALUES ($1, $2, $3)
      ON CONFLICT (email) DO NOTHING
-     RETURNING id::text AS id, email, name`,
+     RETURNING ${USER_COLUMNS}`,
     [normalizeEmail(input.email), input.name.trim(), hash],
   );
 
@@ -33,10 +38,9 @@ export async function createUser(db: Db, input: { email: string; name: string; p
 }
 
 export async function verifyCredentials(db: Db, email: string, password: string): Promise<User | null> {
-  const rows = await db.query<UserRow>(
-    "SELECT id::text AS id, email, name, password_hash FROM users WHERE email = $1",
-    [normalizeEmail(email)],
-  );
+  const rows = await db.query<UserRow>(`SELECT ${USER_COLUMNS}, u.password_hash FROM users u WHERE u.email = $1`, [
+    normalizeEmail(email),
+  ]);
   const row = rows[0];
 
   // Сравниваем хеш даже для несуществующего email, чтобы время ответа не выдавало,
@@ -47,11 +51,11 @@ export async function verifyCredentials(db: Db, email: string, password: string)
     return null;
   }
 
-  return { id: row.id, email: row.email, name: row.name };
+  return { id: row.id, email: row.email, name: row.name, emailVerified: row.emailVerified };
 }
 
 export async function getUserById(db: Db, id: string): Promise<User | null> {
-  const rows = await db.query<User>("SELECT id::text AS id, email, name FROM users WHERE id = $1", [id]);
+  const rows = await db.query<User>(`SELECT ${USER_COLUMNS} FROM users u WHERE u.id = $1`, [id]);
 
   return rows[0] ?? null;
 }
@@ -61,11 +65,14 @@ export function hashToken(token: string): string {
 }
 
 export async function findUserByEmail(db: Db, email: string): Promise<User | null> {
-  const rows = await db.query<User>("SELECT id::text AS id, email, name FROM users WHERE email = $1", [
-    normalizeEmail(email),
-  ]);
+  const rows = await db.query<User>(`SELECT ${USER_COLUMNS} FROM users u WHERE u.email = $1`, [normalizeEmail(email)]);
 
   return rows[0] ?? null;
+}
+
+/** Отмечает email подтверждённым (если ещё не был). */
+export async function markEmailVerified(db: Db, userId: string, now = new Date()): Promise<void> {
+  await db.query("UPDATE users SET email_verified_at = $2 WHERE id = $1 AND email_verified_at IS NULL", [userId, now]);
 }
 
 /** Меняет пароль и завершает все сессии пользователя. */
@@ -92,7 +99,7 @@ export async function createSession(db: Db, userId: string, now = new Date()): P
 
 export async function getUserBySession(db: Db, token: string, now = new Date()): Promise<User | null> {
   const rows = await db.query<User>(
-    `SELECT u.id::text AS id, u.email, u.name
+    `SELECT ${USER_COLUMNS}
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = $1 AND s.expires_at > $2`,
     [hashToken(token), now],

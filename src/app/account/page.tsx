@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { checkout, createMeeting, toggleAutoRenew } from "../actions";
+import { checkout, createMeeting, resendVerification, toggleAutoRenew } from "../actions";
 import { PlanCard } from "../ui/PlanCard";
 
 import { getAccount, listPayments } from "@/lib/billing";
@@ -16,6 +16,14 @@ const ERRORS: Record<string, string> = {
   consent: "Чтобы оплатить, отметьте согласие с офертой и автопродлением.",
   plan: "Этот тариф нельзя оплатить.",
   payment: "Не удалось создать платёж. Попробуйте ещё раз чуть позже.",
+  verify: "Чтобы оплатить тариф, подтвердите email — на него придёт чек.",
+  "verify-limit": "Письмо уже отправлялось несколько раз. Проверьте папку «Спам» или попробуйте через час.",
+  mail: "Не удалось отправить письмо. Попробуйте ещё раз чуть позже.",
+};
+
+const NOTICES: Record<string, string> = {
+  password: "Пароль изменён. На других устройствах нужно войти заново.",
+  "verify-sent": "Письмо со ссылкой отправлено. Проверьте почту и папку «Спам».",
 };
 
 const PAYMENT_STATUS: Record<string, string> = {
@@ -40,7 +48,7 @@ export default async function AccountPage({
   }
   const params = await searchParams;
   const error = typeof params.error === "string" ? ERRORS[params.error] : undefined;
-  const notice = params.notice === "password" ? "Пароль изменён. На других устройствах нужно войти заново." : undefined;
+  const notice = typeof params.notice === "string" ? NOTICES[params.notice] : undefined;
   const config = getConfig();
   const db = await getDb();
   const { subscription, plan, planId, inGracePeriod } = await getAccount(db, config, user.id);
@@ -52,6 +60,19 @@ export default async function AccountPage({
       <h1>Здравствуйте, {user.name}</h1>
       {error ? <div className="alert">{error}</div> : null}
       {notice ? <div className="alert ok">{notice}</div> : null}
+      {!user.emailVerified ? (
+        <div className="card row" style={{ marginBottom: 20, justifyContent: "space-between", borderColor: "#f3c27a" }}>
+          <span>
+            <span className="badge warn">Email не подтверждён</span> Мы отправили ссылку на <b>{user.email}</b>. Без
+            подтверждения нельзя оплатить тариф — на этот адрес придёт чек.
+          </span>
+          <form action={resendVerification}>
+            <button type="submit" className="btn btn-secondary">
+              Отправить ещё раз
+            </button>
+          </form>
+        </div>
+      ) : null}
 
       <div className="grid-2">
         <section className="card">
@@ -109,7 +130,12 @@ export default async function AccountPage({
 
           return (
             <PlanCard key={id} plan={option} current={current}>
-              {option.priceRub > 0 && !current ? (
+              {option.priceRub > 0 && !current && !user.emailVerified ? (
+                <button type="button" className="btn" disabled style={{ width: "100%" }}>
+                  Подтвердите email, чтобы оплатить
+                </button>
+              ) : null}
+              {option.priceRub > 0 && !current && user.emailVerified ? (
                 <form action={checkout}>
                   <input type="hidden" name="plan" value={id} />
                   <label className="check">

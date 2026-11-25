@@ -7,6 +7,7 @@ import { BillingError, setAutoRenew, startCheckout } from "@/lib/billing";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { getGateway } from "@/lib/gateway";
+import { sendVerificationEmail } from "@/lib/emailVerification";
 import { getMailer } from "@/lib/mailer";
 import { generateRoomName, sanitizeRoomName } from "@/lib/meet";
 import { requestPasswordReset, resetPassword } from "@/lib/passwordReset";
@@ -61,6 +62,12 @@ export async function register(_prev: FormState | undefined, formData: FormData)
 
   if (!user) {
     return { fieldErrors: { email: ["Этот email уже зарегистрирован — войдите"] } };
+  }
+  try {
+    await sendVerificationEmail(await getDb(), getMailer(), getConfig(), user);
+  } catch (error) {
+    // Регистрацию не срываем: письмо можно отправить повторно из кабинета.
+    console.error("verification email failed", error);
   }
   await startSession(user.id);
   afterLogin(formData.get("room"));
@@ -154,9 +161,25 @@ export async function checkout(formData: FormData): Promise<void> {
     url = result.confirmationUrl;
   } catch (error) {
     console.error("checkout failed", error);
-    redirect(`/account?error=${error instanceof BillingError ? "plan" : "payment"}`);
+    const code =
+      error instanceof BillingError ? (error.code === "email-not-verified" ? "verify" : error.code) : "payment";
+
+    redirect(`/account?error=${code === "provider" ? "payment" : code}`);
   }
   redirect(url);
+}
+
+export async function resendVerification(): Promise<void> {
+  const user = await requireUser();
+  let result: Awaited<ReturnType<typeof sendVerificationEmail>>;
+
+  try {
+    result = await sendVerificationEmail(await getDb(), getMailer(), getConfig(), user);
+  } catch (error) {
+    console.error("verification email failed", error);
+    redirect("/account?error=mail");
+  }
+  redirect(result === "rate-limited" ? "/account?error=verify-limit" : "/account?notice=verify-sent");
 }
 
 export async function toggleAutoRenew(formData: FormData): Promise<void> {

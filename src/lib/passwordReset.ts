@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import type { AppConfig } from "./config";
 import type { Db } from "./db";
 import { escapeHtml, type Mailer } from "./mailer";
-import { findUserByEmail, hashToken, setPassword } from "./users";
+import { findUserByEmail, hashToken, markEmailVerified, setPassword } from "./users";
 
 /** Сколько живёт ссылка восстановления. */
 export const RESET_TTL_MIN = 60;
@@ -94,6 +94,8 @@ export async function resetPassword(db: Db, token: string, password: string, now
     return null;
   }
   await setPassword(db, userId, password);
+  // Переход по ссылке из письма доказывает, что адрес принадлежит пользователю.
+  await markEmailVerified(db, userId, now);
 
   return userId;
 }
