@@ -40,7 +40,14 @@ function flag(value: boolean): "true" | "false" {
  */
 export async function createMeetToken(
   config: AppConfig,
-  input: { user: User; plan: Plan; room: string; now?: Date },
+  input: {
+    user: User;
+    plan: Plan;
+    room: string;
+    now?: Date;
+    /** Настройки постоянной комнаты владельца: применяет Prosody (mod_chusoft_plan_limits). */
+    personalRoom?: { lobby: boolean; password: string | null };
+  },
 ): Promise<string> {
   if (!config.jwtAppSecret) {
     throw new Error("JWT_APP_SECRET не задан");
@@ -64,6 +71,14 @@ export async function createMeetToken(
         max_participants: plan.maxParticipants,
         max_duration_min: plan.maxDurationMin,
       },
+      ...(input.personalRoom
+        ? {
+            chusoft_room: {
+              lobby: input.personalRoom.lobby,
+              ...(input.personalRoom.password ? { password: input.personalRoom.password } : {}),
+            },
+          }
+        : {}),
     },
   })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
@@ -76,6 +91,8 @@ export async function createMeetToken(
     .sign(new TextEncoder().encode(config.jwtAppSecret));
 }
 
-export function meetingUrl(config: AppConfig, room: string, token: string): string {
-  return `${config.meetUrl}/${encodeURIComponent(room)}?jwt=${encodeURIComponent(token)}`;
+export function meetingUrl(config: AppConfig, room: string, token?: string): string {
+  const url = `${config.meetUrl}/${encodeURIComponent(room)}`;
+
+  return token ? `${url}?jwt=${encodeURIComponent(token)}` : url;
 }

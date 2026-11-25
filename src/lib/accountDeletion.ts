@@ -11,7 +11,8 @@ export type DeleteAccountResult = "deleted" | "wrong-password";
  * Удаление аккаунта по запросу пользователя (152-ФЗ).
  *
  * Персональные данные стираются: email и имя заменяются заглушкой, пароль — случайным хешем,
- * удаляются сессии, токены, подписка (с сохранённым способом оплаты) и попытки входа.
+ * удаляются сессии, токены, подписка (с сохранённым способом оплаты), постоянная комната
+ * и попытки входа.
  * Записи о платежах остаются без персональных данных: их нужно хранить для бухгалтерии.
  * После удаления этот email можно зарегистрировать заново.
  */
@@ -28,6 +29,7 @@ export async function deleteAccount(
   }
 
   await db.query("DELETE FROM subscriptions WHERE user_id = $1", [user.id]);
+  await db.query("DELETE FROM personal_rooms WHERE user_id = $1", [user.id]);
   await db.query("DELETE FROM sessions WHERE user_id = $1", [user.id]);
   await db.query("DELETE FROM password_reset_tokens WHERE user_id = $1", [user.id]);
   await db.query("DELETE FROM email_verification_tokens WHERE user_id = $1", [user.id]);

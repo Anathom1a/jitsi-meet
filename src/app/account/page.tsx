@@ -1,11 +1,13 @@
 import { redirect } from "next/navigation";
 
-import { checkout, createMeeting, resendVerification, toggleAutoRenew } from "../actions";
+import { checkout, createMeeting, releasePersonalRoom, resendVerification, toggleAutoRenew } from "../actions";
+import { PersonalRoomForm } from "../ui/PersonalRoomForm";
 import { PlanCard } from "../ui/PlanCard";
 
 import { getAccount, listPayments } from "@/lib/billing";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
+import { getRoomByUser } from "@/lib/personalRooms";
 import { formatRub, getPlan, PLAN_ORDER, PLANS } from "@/lib/plans";
 import { getCurrentUser } from "@/lib/session";
 
@@ -24,6 +26,7 @@ const ERRORS: Record<string, string> = {
 const NOTICES: Record<string, string> = {
   password: "Пароль изменён. На других устройствах нужно войти заново.",
   "verify-sent": "Письмо со ссылкой отправлено. Проверьте почту и папку «Спам».",
+  "room-released": "Постоянная комната освобождена.",
 };
 
 const PAYMENT_STATUS: Record<string, string> = {
@@ -54,6 +57,8 @@ export default async function AccountPage({
   const { subscription, plan, planId, inGracePeriod } = await getAccount(db, config, user.id);
   const payments = await listPayments(db, user.id);
   const hasPaidPeriod = subscription !== null && planId !== "free";
+  const personalRoom = await getRoomByUser(db, user.id);
+  const meetHost = config.meetUrl.replace(/^https?:\/\//, "");
 
   return (
     <>
@@ -121,6 +126,40 @@ export default async function AccountPage({
           )}
         </section>
       </div>
+
+      <section className="card" style={{ marginBottom: 32 }}>
+        <h2 style={{ marginTop: 0 }}>Постоянная комната</h2>
+        {personalRoom || planId !== "free" ? (
+          <>
+            <p className="muted">
+              Личный адрес, который можно один раз дать коллегам и клиентам. Вы входите в комнату организатором,
+              остальные — гостями. Зал ожидания и пароль включаются, когда вы заходите в комнату.
+            </p>
+            {personalRoom ? (
+              <div className="row" style={{ marginBottom: 16 }}>
+                <a href={`/meet/${personalRoom.name}`} className="btn">
+                  Начать встречу в своей комнате
+                </a>
+                <span className="muted">
+                  Ссылка для гостей: <b>{config.meetUrl}/{personalRoom.name}</b>
+                </span>
+              </div>
+            ) : null}
+            <PersonalRoomForm meetHost={meetHost} room={personalRoom} />
+            {personalRoom ? (
+              <form action={releasePersonalRoom} style={{ marginTop: 12 }}>
+                <button type="submit" className="btn-link">
+                  Освободить адрес
+                </button>
+              </form>
+            ) : null}
+          </>
+        ) : (
+          <p className="muted" style={{ marginBottom: 0 }}>
+            Личный адрес вида {meetHost}/ivanov с залом ожидания и паролем — на тарифах «Про» и «Бизнес».
+          </p>
+        )}
+      </section>
 
       <h2>Тарифы</h2>
       <div className="plans" style={{ marginBottom: 32 }}>

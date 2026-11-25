@@ -107,4 +107,17 @@ export const MIGRATIONS: string[] = [
   -- Удалённый аккаунт: персональные данные стёрты, строка оставлена ради истории платежей.
   ALTER TABLE users ADD COLUMN deleted_at TIMESTAMPTZ;
   `,
+  `
+  -- Постоянные комнаты: личный адрес meet.chusoft.ru/<name>, одна на пользователя.
+  CREATE TABLE personal_rooms (
+    user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL UNIQUE,
+    -- зал ожидания: гости ждут, пока владелец их впустит
+    lobby BOOLEAN NOT NULL DEFAULT true,
+    -- пароль комнаты (PIN встречи), NULL — без пароля
+    password TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  `,
 ];

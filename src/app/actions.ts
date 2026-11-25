@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import * as z from "zod";
 
 import { deleteAccount } from "@/lib/accountDeletion";
-import { BillingError, setAutoRenew, startCheckout } from "@/lib/billing";
+import { BillingError, getAccount, setAutoRenew, startCheckout } from "@/lib/billing";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { getGateway } from "@/lib/gateway";
@@ -16,6 +16,7 @@ import { getMailer, tryGetMailer } from "@/lib/mailer";
 import { changePassword } from "@/lib/passwordChange";
 import { generateRoomName, sanitizeRoomName } from "@/lib/meet";
 import { requestPasswordReset, resetPassword } from "@/lib/passwordReset";
+import { getRoomByUser, releaseRoom, saveRoom } from "@/lib/personalRooms";
 import { endSession, getCurrentUser, startSession } from "@/lib/session";
 import { createUser, verifyCredentials, verifyPassword } from "@/lib/users";
 import { EmailSchema, PasswordSchema } from "@/lib/validation";
@@ -333,6 +334,43 @@ export async function toggleAutoRenew(formData: FormData): Promise<void> {
 
   await setAutoRenew(await getDb(), user.id, formData.get("enabled") === "true");
   redirect("/account");
+}
+
+const ROOM_ERRORS: Record<string, string> = {
+  length: "Название — от 4 до 32 символов.",
+  format: "Только латиница, цифры и дефис; начинается с буквы, без двойных дефисов.",
+  reserved: "Это название занято системой, выберите другое.",
+  taken: "Это название уже занято другим пользователем.",
+};
+
+export async function savePersonalRoom(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const db = await getDb();
+  const { planId } = await getAccount(db, getConfig(), user.id);
+  const existing = await getRoomByUser(db, user.id);
+
+  // Новую комнату закрепляют на платном тарифе; уже закреплённую можно настраивать и после.
+  if (!existing && planId === "free") {
+    return { error: "Постоянная комната доступна на тарифах «Про» и «Бизнес»." };
+  }
+  const result = await saveRoom(db, user.id, {
+    name: String(formData.get("name") ?? ""),
+    lobby: formData.get("lobby") === "on",
+    password: String(formData.get("password") ?? ""),
+  });
+
+  if ("error" in result) {
+    return { fieldErrors: { name: [ROOM_ERRORS[result.error]] } };
+  }
+
+  return { done: `Сохранено: ${getConfig().meetUrl}/${result.room.name}` };
+}
+
+export async function releasePersonalRoom(): Promise<void> {
+  const user = await requireUser();
+
+  await releaseRoom(await getDb(), user.id);
+  redirect("/account?notice=room-released");
 }
 
 /** Только для заглушки оплаты в разработке. */

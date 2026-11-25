@@ -4,11 +4,19 @@ import { getAccount } from "@/lib/billing";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { createMeetToken, meetingUrl, sanitizeRoomName } from "@/lib/meet";
+import { getRoomAccess } from "@/lib/personalRooms";
 import { getCurrentUser } from "@/lib/session";
 
+function redirectTo(location: string) {
+  return new Response(null, { status: 303, headers: { Location: location, "Cache-Control": "no-store" } });
+}
+
 /**
- * Вход организатора на встречу: выпускает JWT по текущему тарифу
- * и перенаправляет в Jitsi. Сюда же ведёт TOKEN_AUTH_URL из docker-jitsi-meet.
+ * Вход на встречу: выпускает JWT организатора по текущему тарифу и перенаправляет в Jitsi.
+ * Сюда же ведёт TOKEN_AUTH_URL из docker-jitsi-meet.
+ *
+ * Чужая постоянная комната открывается гостем — без токена, иначе любой пользователь
+ * кабинета стал бы модератором в комнате другого человека.
  */
 export async function GET(_request: Request, ctx: { params: Promise<{ room: string }> }) {
   const { room: rawRoom } = await ctx.params;
@@ -23,11 +31,19 @@ export async function GET(_request: Request, ctx: { params: Promise<{ room: stri
     redirect(`/login?room=${room}`);
   }
   const config = getConfig();
-  const { plan } = await getAccount(await getDb(), config, user.id);
-  const token = await createMeetToken(config, { user, plan, room });
+  const db = await getDb();
+  const access = await getRoomAccess(db, room, user.id);
 
-  return new Response(null, {
-    status: 303,
-    headers: { Location: meetingUrl(config, room, token), "Cache-Control": "no-store" },
+  if (access.role === "guest") {
+    return redirectTo(meetingUrl(config, room));
+  }
+  const { plan } = await getAccount(db, config, user.id);
+  const token = await createMeetToken(config, {
+    user,
+    plan,
+    room,
+    personalRoom: access.role === "owner" ? { lobby: access.room.lobby, password: access.room.password } : undefined,
   });
+
+  return redirectTo(meetingUrl(config, room, token));
 }
