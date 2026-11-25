@@ -88,7 +88,7 @@
     },
     "calendarSync": {
         "addMeetingURL": "Añadir un enlace a la reunión",
-        "confirmAddLink": "¿Quiere añadir un enlace de Jitsi a este evento?",
+        "confirmAddLink": "¿Quiere añadir un enlace de Chusoft Meet a este evento?",
         "error": {
             "appConfiguration": "La integración del calendario no está configurada correctamente",
             "generic": "Se ha producido un error. Compruebe los ajustes del calendario o pruebe a actualizarlo.",
@@ -664,7 +664,7 @@
         "answer": "Contestar",
         "audioCallTitle": "Llamada entrante",
         "decline": "Ignorar",
-        "productLabel": "de Jitsi Meet",
+        "productLabel": "de Chusoft Meet",
         "videoCallTitle": "Videollamada entrante"
     },
     "info": {
@@ -961,7 +961,7 @@
         "noiseSuppressionDesktopAudioDescription": "La supresión de ruido adicional no se puede activar mientras comparte el audio del escritorio; por favor, desactívelo y vuelva a intentarlo.",
         "noiseSuppressionFailedTitle": "Error al activar la supresión de ruido",
         "noiseSuppressionStereoDescription": "La supresión de ruido adicional no es compatible actualmente con el audio estéreo.",
-        "oldElectronClientDescription1": "Está usando una versión vieja de la aplicación de Jitsi Meet que tiene problemas de seguridad. ¡Por favor, actualice a la ",
+        "oldElectronClientDescription1": "Está usando una versión vieja de la aplicación de Chusoft Meet que tiene problemas de seguridad. ¡Por favor, actualice a la ",
         "oldElectronClientDescription2": "versión más reciente",
         "oldElectronClientDescription3": " YA!",
         "openChat": "Abrir chat",
@@ -1789,15 +1789,15 @@
         "go": "IR",
         "goSmall": "IR",
         "headerSubtitle": "Reuniones seguras y de alta calidad",
-        "headerTitle": "Jitsi Meet",
+        "headerTitle": "Chusoft Meet",
         "info": "Información",
-        "jitsiOnMobile": "Jitsi en el móvil: descargue nuestras aplicaciones e inicie una reunión desde cualquier lugar",
+        "jitsiOnMobile": "Chusoft Meet en el móvil: descargue nuestras aplicaciones e inicie una reunión desde cualquier lugar",
         "join": "CREAR / UNIRSE",
         "logo": {
             "calendar": "Logotipo del calendario",
             "desktopPreviewThumbnail": "Vista previa del escritorio en miniatura",
             "googleLogo": "Logotipo de Google",
-            "logoDeepLinking": "Logotipo de la reunión de Jitsi",
+            "logoDeepLinking": "Logotipo de la reunión de Chusoft Meet",
             "microsoftLogo": "Logotipo de Microsoft",
             "policyLogo": "Logotipo de la política"
         },

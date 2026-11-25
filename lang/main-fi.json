@@ -79,7 +79,7 @@
     },
     "calendarSync": {
         "addMeetingURL": "Lisää kokouslinkki",
-        "confirmAddLink": "Haluatko lisätä tapahtumaan Jitsi-linkin?",
+        "confirmAddLink": "Haluatko lisätä tapahtumaan Chusoft Meet-linkin?",
         "error": {
             "appConfiguration": "Kalenterin integrointia ei ole määritetty asianmukaisesti.",
             "generic": "Tapahtui virhe. Tarkista kalenterin määritykset tai päivitä kalenterinäkymä.",
@@ -605,7 +605,7 @@
         "answer": "Vastaus",
         "audioCallTitle": "Saapuva puhelu",
         "decline": "Hylkää",
-        "productLabel": "Jitsi Meetistä",
+        "productLabel": "Chusoft Meetistä",
         "videoCallTitle": "Saapuva videopuhelu"
     },
     "info": {
@@ -876,7 +876,7 @@
         "noiseSuppressionDesktopAudioDescription": "Lisäkohinanvaimennusta ei voi ottaa käyttöön, kun jaat työpöydän ääntä. Poista se käytöstä ja yritä uudelleen.",
         "noiseSuppressionFailedTitle": "Lisäkohinanvaimennuksen käynnistäminen epäonnistui",
         "noiseSuppressionStereoDescription": "Lisäkohinanvaimennusta ei tällä hetkellä tueta stereoäänen kanssa.",
-        "oldElectronClientDescription1": "Näyttää siltä, että käytät vanhaa versiota Jitsi Meet -asiakkaasta, jossa on tunnettuja tietoturvaongelmia. Varmista, että päivität ",
+        "oldElectronClientDescription1": "Näyttää siltä, että käytät vanhaa versiota Chusoft Meet -asiakkaasta, jossa on tunnettuja tietoturvaongelmia. Varmista, että päivität ",
         "oldElectronClientDescription2": "uusimpaan versioon",
         "oldElectronClientDescription3": " nyt!",
         "openChat": "Avaa chatti",
@@ -1657,15 +1657,15 @@
         "go": "ALOITA",
         "goSmall": "ALOITA",
         "headerSubtitle": "Turvalliset ja laadukkaat kokoukset",
-        "headerTitle": "Jitsi Meet",
+        "headerTitle": "Chusoft Meet",
         "info": "Tiedot",
-        "jitsiOnMobile": "Jitsi mobiilissa – lataa sovelluksemme ja aloita kokous missä tahansa",
+        "jitsiOnMobile": "Chusoft Meet mobiilissa – lataa sovelluksemme ja aloita kokous missä tahansa",
         "join": "LIITY",
         "logo": {
             "calendar": "Kalenterin logo",
             "desktopPreviewThumbnail": "Työpöydän esikatselun pikkukuva",
             "googleLogo": "Googlen logo",
-            "logoDeepLinking": "Jitsi meet -logo",
+            "logoDeepLinking": "Chusoft Meet -logo",
             "microsoftLogo": "Microsoftin logo",
             "policyLogo": "Käytännön logo"
         },

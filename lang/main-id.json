@@ -79,7 +79,7 @@
     },
     "calendarSync": {
         "addMeetingURL": "Tambahkan tautan rapat",
-        "confirmAddLink": "Apakah Anda ingin menambahkan tautan Jitsi ke acara ini?",
+        "confirmAddLink": "Apakah Anda ingin menambahkan tautan Chusoft Meet ke acara ini?",
         "error": {
             "appConfiguration": "Integrasi kalender tidak dikonfigurasi dengan benar.",
             "generic": "Terjadi kesalahan. Harap periksa pengaturan kalender Anda atau coba perbarui kalender.",
@@ -527,7 +527,7 @@
         "answer": "Jawab",
         "audioCallTitle": "Panggilan Masuk",
         "decline": "Tolak",
-        "productLabel": "dari Jitsi Meet",
+        "productLabel": "dari Chusoft Meet",
         "videoCallTitle": "Panggilan Video Masuk"
     },
     "info": {
@@ -784,7 +784,7 @@
         "noiseSuppressionDesktopAudioDescription": "Pengurangan kebisingan tidak dapat diaktifkan saat berbagi audio desktop, harap nonaktifkan dan coba lagi.",
         "noiseSuppressionFailedTitle": "Gagal memulai pengurangan kebisingan",
         "noiseSuppressionStereoDescription": "Pengurangan kebisingan audio stereo saat ini tidak didukung.",
-        "oldElectronClientDescription1": "Anda sepertinya menggunakan versi lama dari klien Jitsi Meet yang memiliki kerentanan keamanan yang diketahui. Pastikan Anda memperbarui ke ",
+        "oldElectronClientDescription1": "Anda sepertinya menggunakan versi lama dari klien Chusoft Meet yang memiliki kerentanan keamanan yang diketahui. Pastikan Anda memperbarui ke ",
         "oldElectronClientDescription2": "build terbaru",
         "oldElectronClientDescription3": " sekarang!",
         "participantWantsToJoin": "Ingin bergabung dengan pertemuan",
@@ -1492,15 +1492,15 @@
         "go": "LANJUT",
         "goSmall": "LANJUT",
         "headerSubtitle": "Pertemuan yang aman dan berkualitas tinggi",
-        "headerTitle": "Jitsi Meet",
+        "headerTitle": "Chusoft Meet",
         "info": "Info panggilan",
-        "jitsiOnMobile": "Jitsi di ponsel - unduh aplikasi kami dan mulai pertemuan dari mana saja",
+        "jitsiOnMobile": "Chusoft Meet di ponsel - unduh aplikasi kami dan mulai pertemuan dari mana saja",
         "join": "BUAT / BERGABUNG",
         "logo": {
             "calendar": "Logo kalender",
             "desktopPreviewThumbnail": "Thumbnail pratinjau desktop",
             "googleLogo": "Logo Google",
-            "logoDeepLinking": "Logo Jitsi meet",
+            "logoDeepLinking": "Logo Chusoft Meet",
             "microsoftLogo": "Logo Microsoft",
             "policyLogo": "Logo Kebijakan"
         },
