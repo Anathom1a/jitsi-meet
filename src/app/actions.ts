@@ -19,6 +19,7 @@ import { changePassword } from "@/lib/passwordChange";
 import { generateRoomName, sanitizeRoomName } from "@/lib/meet";
 import { requestPasswordReset, resetPassword } from "@/lib/passwordReset";
 import { getRoomByUser, releaseRoom, saveRoom } from "@/lib/personalRooms";
+import { cancelScheduledMeeting, rotateFeedToken, scheduleMeeting } from "@/lib/schedule";
 import { endSession, getCurrentUser, startSession } from "@/lib/session";
 import { handleUpdate } from "@/lib/telegram/bot";
 import { getTelegram } from "@/lib/telegram/client";
@@ -451,6 +452,45 @@ export async function simulateTelegram(formData: FormData): Promise<void> {
     },
   });
   redirect(`/dev/telegram?chat=${chatId}`);
+}
+
+export async function scheduleMeetingAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const result = await scheduleMeeting(await getDb(), getConfig(), tryGetMailer(), user, {
+    title: String(formData.get("title") ?? ""),
+    startsAt: String(formData.get("startsAt") ?? ""),
+    durationMin: String(formData.get("durationMin") ?? "60"),
+    usePersonalRoom: formData.get("usePersonalRoom") === "on",
+    guests: String(formData.get("guests") ?? ""),
+  });
+
+  if (!result.ok) {
+    return result.field ? { fieldErrors: { [result.field]: [result.error] } } : { error: result.error };
+  }
+
+  return {
+    done: result.invited
+      ? `Встреча запланирована, приглашения отправлены: ${result.invited}.`
+      : "Встреча запланирована.",
+  };
+}
+
+export async function cancelScheduledAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+
+  await cancelScheduledMeeting(await getDb(), getConfig(), tryGetMailer(), user, String(formData.get("id") ?? ""));
+  redirect("/account/calendar?notice=canceled");
+}
+
+export interface FeedFormState {
+  url?: string;
+}
+
+export async function rotateFeedAction(): Promise<FeedFormState> {
+  const user = await requireUser();
+  const token = await rotateFeedToken(await getDb(), user.id);
+
+  return { url: `${getConfig().appUrl}/api/calendar/${token}.ics` };
 }
 
 /** Только для заглушки оплаты в разработке. */

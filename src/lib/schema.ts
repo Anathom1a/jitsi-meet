@@ -185,4 +185,30 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX meeting_participants_user_idx ON meeting_participants (user_id);
   `,
+  `
+  -- Запланированные встречи: приглашения iCalendar, подписка на календарь, напоминания.
+  CREATE TABLE scheduled_meetings (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    uid TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    room TEXT NOT NULL,
+    starts_at TIMESTAMPTZ NOT NULL,
+    duration_min INTEGER NOT NULL,
+    guests TEXT[] NOT NULL DEFAULT '{}',
+    sequence INTEGER NOT NULL DEFAULT 0,
+    canceled_at TIMESTAMPTZ,
+    reminder_sent_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX scheduled_meetings_user_idx ON scheduled_meetings (user_id, starts_at);
+  CREATE INDEX scheduled_meetings_reminder_idx ON scheduled_meetings (starts_at) WHERE reminder_sent_at IS NULL;
+
+  -- Личная ссылка на ленту ICS (подписка в Яндекс Календаре и др.); хранится хеш токена.
+  CREATE TABLE calendar_feeds (
+    user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  `,
 ];

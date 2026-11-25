@@ -9,6 +9,8 @@ import { pruneLoginAttempts } from "@/lib/loginThrottle";
 import { pruneMeetingStats } from "@/lib/meetingStats";
 import { tryGetMailer } from "@/lib/mailer";
 import { notifyEndedSubscriptions, sendRenewalReminders } from "@/lib/notifications";
+import { sendReminders } from "@/lib/schedule";
+import { getTelegram } from "@/lib/telegram/client";
 
 function authorized(header: string | null, secret: string): boolean {
   const expected = Buffer.from(`Bearer ${secret}`);
@@ -20,7 +22,8 @@ function authorized(header: string | null, secret: string): boolean {
 /**
  * Регулярные задачи подписок. Вызывать по cron раз в час:
  *   curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://my.chusoft.ru/api/cron/renew
- * 1) напоминания о списании за 3 дня; 2) автопродление; 3) письма об отключении тарифа.
+ * 1) напоминания о списании за 3 дня; 2) автопродление; 3) письма об отключении тарифа;
+ * 4) очистка журналов; 5) напоминания о запланированных встречах (за 15 минут — запускать раз в 5 минут).
  */
 export async function POST(request: Request) {
   const config = getConfig();
@@ -40,6 +43,22 @@ export async function POST(request: Request) {
   const prunedLoginAttempts = await pruneLoginAttempts(db, now);
   const prunedApiRequests = await pruneApiRequests(db, now);
   const prunedMeetings = await pruneMeetingStats(db, now);
+  let telegram;
 
-  return Response.json({ ...renewals, reminders, ended, prunedLoginAttempts, prunedApiRequests, prunedMeetings });
+  try {
+    telegram = getTelegram();
+  } catch {
+    telegram = undefined;
+  }
+  const meetingReminders = await sendReminders(db, config, { mailer, telegram }, now);
+
+  return Response.json({
+    ...renewals,
+    reminders,
+    ended,
+    prunedLoginAttempts,
+    prunedApiRequests,
+    prunedMeetings,
+    meetingReminders,
+  });
 }

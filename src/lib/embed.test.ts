@@ -71,7 +71,11 @@ describe("API keys", () => {
 
     const stored = await db.query<{ secret_hash: string }>("SELECT secret_hash FROM api_keys");
 
-    expect(stored[0].secret_hash).not.toContain(key.split("_")[2]);
+    // Секрет (base64url) сам может содержать «_», поэтому берём всё после префикса.
+    const secret = key.slice(`chm_${apiKey.prefix}_`.length);
+
+    expect(stored[0].secret_hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(stored[0].secret_hash).not.toContain(secret);
     expect(await verifyApiKey(db, key, NOW)).toEqual({ keyId: apiKey.id, userId: owner.id });
     expect((await listApiKeys(db, owner.id))[0].lastUsedAt?.getTime()).toBe(NOW.getTime());
   });

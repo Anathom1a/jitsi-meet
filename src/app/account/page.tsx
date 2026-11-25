@@ -174,6 +174,16 @@ export default async function AccountPage({
 
       <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
         <span>
+          <b>Календарь</b>
+          <span className="muted"> — запланировать встречу, разослать приглашения, подписка для Яндекс Календаря.</span>
+        </span>
+        <a href="/account/calendar" className="btn btn-secondary">
+          Открыть календарь
+        </a>
+      </section>
+
+      <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
+        <span>
           <b>Статистика встреч</b>
           <span className="muted"> — сколько встреч, кто приходил и сколько был, выгрузка в Excel.</span>
         </span>

@@ -6,6 +6,11 @@ export interface Mail {
   subject: string;
   text: string;
   html?: string;
+  /**
+   * Приглашение iCalendar (text/calendar): Яндекс Почта, Gmail и Outlook показывают его
+   * как приглашение с кнопками ответа и добавляют встречу в календарь получателя.
+   */
+  icalEvent?: { method: "REQUEST" | "CANCEL" | "PUBLISH"; content: string; filename?: string };
 }
 
 export interface Mailer {
@@ -27,7 +32,15 @@ export class SmtpMailer implements Mailer {
       auth: this.config.smtpUser ? { user: this.config.smtpUser, pass: this.config.smtpPass } : undefined,
     });
 
-    await transport.sendMail({ from: this.config.mailFrom, ...mail });
+    const { icalEvent, ...rest } = mail;
+
+    await transport.sendMail({
+      from: this.config.mailFrom,
+      ...rest,
+      ...(icalEvent
+        ? { icalEvent: { method: icalEvent.method, content: icalEvent.content, filename: icalEvent.filename ?? "invite.ics" } }
+        : {}),
+    });
   }
 }
 

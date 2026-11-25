@@ -24,7 +24,10 @@ export default function DevMailPage() {
           <p className="muted" style={{ marginTop: 0 }}>
             {mail.sentAt.toLocaleString("ru-RU")} → {mail.to}
           </p>
-          <h3 style={{ marginTop: 0 }}>{mail.subject}</h3>
+          <h3 style={{ marginTop: 0 }}>
+            {mail.subject}
+            {mail.icalEvent ? <span className="badge" style={{ marginLeft: 8 }}>📅 {mail.icalEvent.method}</span> : null}
+          </h3>
           <pre style={{ whiteSpace: "pre-wrap", fontFamily: "inherit", margin: 0 }}>{linkify(mail.text)}</pre>
         </section>
       ))}
