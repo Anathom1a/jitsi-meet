@@ -9,6 +9,8 @@ export interface PlanFeatures {
   recording: boolean;
   livestreaming: boolean;
   transcription: boolean;
+  /** Видео 1080p и демонстрация экрана до 30 кадров/с (модуль premium-quality в chusoft-meet) */
+  hd: boolean;
 }
 
 export interface Plan {
@@ -31,7 +33,7 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 0,
     maxParticipants: 10,
     maxDurationMin: 40,
-    features: { recording: false, livestreaming: false, transcription: false },
+    features: { recording: false, livestreaming: false, transcription: false, hd: false },
     highlights: ["До 10 участников", "Встреча до 40 минут", "Демонстрация экрана и чат"],
   },
   pro: {
@@ -40,8 +42,8 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 490,
     maxParticipants: 100,
     maxDurationMin: 0,
-    features: { recording: true, livestreaming: false, transcription: false },
-    highlights: ["До 100 участников", "Без ограничения по времени", "Запись встреч"],
+    features: { recording: true, livestreaming: false, transcription: false, hd: true },
+    highlights: ["До 100 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Запись встреч"],
   },
   business: {
     id: "business",
@@ -49,8 +51,8 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 1490,
     maxParticipants: 200,
     maxDurationMin: 0,
-    features: { recording: true, livestreaming: true, transcription: false },
-    highlights: ["До 200 участников", "Без ограничения по времени", "Запись и трансляции"],
+    features: { recording: true, livestreaming: true, transcription: false, hd: true },
+    highlights: ["До 200 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Запись и трансляции"],
   },
 };
 

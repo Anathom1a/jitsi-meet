@@ -282,7 +282,7 @@ describe("meeting token", () => {
     expect(payload.room).toBe("planerka");
     expect(payload.context).toEqual({
       user: { id: user.id, name: "Иван", email: "ivan@example.ru", moderator: "true" },
-      features: { recording: "true", livestreaming: "false", transcription: "false" },
+      features: { recording: "true", livestreaming: "false", transcription: "false", hd: "true" },
       plan: { name: "pro", max_participants: 100, max_duration_min: 0 },
     });
     expect((payload.exp ?? 0) - (payload.iat ?? 0)).toBe(3600);

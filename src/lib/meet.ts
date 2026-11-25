@@ -56,6 +56,7 @@ export async function createMeetToken(
         recording: flag(plan.features.recording),
         livestreaming: flag(plan.features.livestreaming),
         transcription: flag(plan.features.transcription),
+        hd: flag(plan.features.hd),
       },
       plan: {
         name: plan.id,
