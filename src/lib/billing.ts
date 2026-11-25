@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { isUserDeleted } from "./accountDeletion";
 import type { AppConfig } from "./config";
 import type { Db } from "./db";
 import { getPlan, isPaid, isPlanId, type Plan, type PlanId } from "./plans";
@@ -195,6 +196,12 @@ export async function processPaymentUpdate(
     );
 
     if (updated.length === 0) {
+      return "ignored";
+    }
+    if (await isUserDeleted(db, row.user_id)) {
+      // Оплата завершилась после удаления аккаунта: подписку не создаём, деньги нужно вернуть вручную.
+      console.error(`REFUND NEEDED: payment ${row.id} (${providerPaymentId}) succeeded for a deleted account`);
+
       return "ignored";
     }
     const existing = await getSubscription(db, row.user_id);

@@ -141,6 +141,18 @@ main {
   background: var(--bg);
 }
 
+.btn-danger {
+  background: var(--danger);
+}
+
+.btn-danger:hover {
+  background: #a31f1f;
+}
+
+.danger-zone {
+  border-color: #f2b8b5;
+}
+
 .btn-link {
   background: none;
   border: none;

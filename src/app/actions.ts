@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import * as z from "zod";
 
+import { deleteAccount } from "@/lib/accountDeletion";
 import { BillingError, setAutoRenew, startCheckout } from "@/lib/billing";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
@@ -234,6 +235,36 @@ export async function changePasswordAction(_prev: FormState | undefined, formDat
   await startSession(user.id);
 
   return { done: "Пароль изменён. На других устройствах нужно войти заново." };
+}
+
+const DeleteAccountSchema = z.object({
+  password: z.string().min(1, { error: "Введите пароль" }),
+  confirm: z.literal("on", { error: "Подтвердите, что понимаете последствия" }),
+});
+
+export async function deleteAccountAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const parsed = DeleteAccountSchema.safeParse(Object.fromEntries(formData));
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+  const db = await getDb();
+  const key = { email: user.email, ip: await clientIp() };
+  const check = await checkLoginAllowed(db, key);
+
+  if (!check.allowed) {
+    return { error: `Слишком много неудачных попыток. Попробуйте через ${formatRetryAfter(check.retryAfterSec)}.` };
+  }
+  const result = await deleteAccount(db, tryGetMailer(), getConfig(), user, parsed.data.password);
+
+  if (result === "wrong-password") {
+    await recordLoginAttempt(db, { ...key, success: false });
+
+    return { fieldErrors: { password: ["Неверный пароль"] } };
+  }
+  await endSession();
+  redirect("/account-deleted");
 }
 
 export async function logout(): Promise<void> {

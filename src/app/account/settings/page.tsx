@@ -4,7 +4,10 @@ import { redirect } from "next/navigation";
 import { resendVerification } from "../../actions";
 import { ChangeEmailForm } from "../../ui/ChangeEmailForm";
 import { ChangePasswordForm } from "../../ui/ChangePasswordForm";
+import { DeleteAccountForm } from "../../ui/DeleteAccountForm";
 
+import { getAccount } from "@/lib/billing";
+import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { getPendingEmailChange } from "@/lib/emailChange";
 import { getCurrentUser } from "@/lib/session";
@@ -17,7 +20,9 @@ export default async function SettingsPage() {
   if (!user) {
     redirect("/login");
   }
-  const pending = await getPendingEmailChange(await getDb(), user.id);
+  const db = await getDb();
+  const pending = await getPendingEmailChange(db, user.id);
+  const { plan, planId } = await getAccount(db, getConfig(), user.id);
 
   return (
     <>
@@ -58,6 +63,21 @@ export default async function SettingsPage() {
           придёт уведомление.
         </p>
         <ChangePasswordForm />
+      </section>
+
+      <section className="card danger-zone" style={{ maxWidth: 560, marginTop: 20 }}>
+        <h2 style={{ marginTop: 0 }}>Удаление аккаунта</h2>
+        <p className="muted">
+          Мы сотрём email, имя и пароль, отключим автопродление и удалим сохранённую карту. Записи о платежах останутся
+          без ваших данных — их нужно хранить для бухгалтерии. Этот email можно будет зарегистрировать заново.
+        </p>
+        {planId !== "free" ? (
+          <p>
+            <span className="badge warn">У вас тариф «{plan.name}»</span> Оплаченный период закончится сразу. Если
+            хотите вернуть деньги за неиспользованные дни, напишите в поддержку до удаления аккаунта.
+          </p>
+        ) : null}
+        <DeleteAccountForm hasPaidPlan={planId !== "free"} />
       </section>
     </>
   );

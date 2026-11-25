@@ -103,4 +103,8 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX email_change_requests_user_idx ON email_change_requests (user_id, created_at DESC);
   `,
+  `
+  -- Удалённый аккаунт: персональные данные стёрты, строка оставлена ради истории платежей.
+  ALTER TABLE users ADD COLUMN deleted_at TIMESTAMPTZ;
+  `,
 ];
