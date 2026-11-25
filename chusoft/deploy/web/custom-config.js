@@ -19,3 +19,12 @@ config.legalUrls = {
     privacy: 'https://chusoft.ru/dokumenty/politika',
     terms: 'https://chusoft.ru/dokumenty/oferta'
 };
+
+// Режим вебинара: зритель, которого ведущий пустил выступить, сразу включает микрофон
+// (камеру — по желанию сам). Счётчик зрителей видят все.
+config.visitors = {
+    enableMediaOnPromote: {
+        audio: true,
+        video: false
+    }
+};

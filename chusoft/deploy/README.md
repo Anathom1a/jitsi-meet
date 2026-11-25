@@ -11,6 +11,7 @@
 | `../branding/branding.json` | раздавать по `https://meet.chusoft.ru/static/chusoft-branding.json` |
 | `prosody-plugins-custom/mod_chusoft_plan_limits.lua` | `${CONFIG}/prosody/prosody-plugins-custom/` |
 | `prosody-plugins-custom/mod_chusoft_events.lua` | `${CONFIG}/prosody/prosody-plugins-custom/` |
+| `prosody-plugins-custom/mod_chusoft_webinar.lua` | `${CONFIG}/prosody/prosody-plugins-custom/` |
 
 `${CONFIG}` — каталог конфигурации docker-jitsi-meet (по умолчанию `~/.jitsi-meet-cfg`).
 
@@ -79,13 +80,47 @@ API кабинета (`POST /api/v1/meetings`, см. `/account/developers`). Д�
 должен отдавать `X-Frame-Options: DENY` или `Content-Security-Policy: frame-ancestors 'self'` — проверить
 после развёртывания. Комнаты встраивания имеют вид `c<id аккаунта>-<имя>`.
 
-## Проверка модуля лимитов
+## Режим вебинара (зрители)
 
-Автономный тест с заглушками Prosody (нужен Lua 5.4):
+Вебинар на тарифе «Бизнес» — комната `vebinar-<код>`, которую создаёт кабинет (`/account/webinars`).
+В основную комнату (видеомост, лимит тарифа 200) входят только ведущий и спикеры с JWT кабинета:
+
+```json
+"context": { "user": { "id": "42", "moderator": "true" }, "chusoft_webinar": { "role": "host" } }
+```
+
+(`"role": "speaker"` — спикер, без прав модератора). Зрители открывают ссылку
+`https://meet.chusoft.ru/vebinar-<код>#config.preferVisitor=true` без регистрации, и jicofo отправляет их на
+отдельные узлы Prosody для зрителей («visitors» Jitsi). Зрители видят и слышат выступающих, пишут в чат,
+поднимают руку; ведущий может пустить зрителя выступить. Счётчик зрителей виден в интерфейсе.
+
+`mod_chusoft_webinar` объявляет флаг «зрители включены» только у комнат вебинара, ведёт списки ведущего и
+спикеров для `mod_visitors_component` и сам не пускает в основную комнату остальных. Чтобы зрители были
+только у вебинаров (а переполненная бесплатная встреча не становилась трансляцией для зрителей):
+
+1. В `.env` — переменные из блока «Зрители» в `env.example` (`ENABLE_VISITORS=1`,
+   `JICOFO_VISITORS_REQUIRE_MUC_CONFIG=1`, адреса узлов зрителей).
+2. В `docker-compose.yml` добавить `JICOFO_VISITORS_REQUIRE_MUC_CONFIG` в список `environment` сервиса
+   `jicofo`: шаблон `jicofo.conf` её читает, но в docker-compose.yml её нет (проверено по master
+   docker-jitsi-meet, ноябрь 2026).
+3. Компоненту зрителей Prosody задать `always_visitors_enabled = false` (через свой конфиг Prosody в
+   `${CONFIG}/prosody/config/conf.d/`), иначе он ставит флаг всем комнатам.
+4. Узлы зрителей — отдельные контейнеры Prosody с `PROSODY_VISITOR_INDEX=0,1,…` (готового
+   compose-файла для них в docker-jitsi-meet сейчас нет). Один узел — до `VISITORS_MAX_VISITORS_PER_NODE`
+   зрителей (по умолчанию 250). Каждый зритель получает видеопоток с JVB, поэтому для сотен зрителей
+   нужен отдельный JVB или автомасштабирование.
+
+Проверить на тестовом сервере: ведущий начинает вебинар из кабинета, зритель по ссылке попадает
+в режим зрителя, обычная встреча при переполнении по-прежнему отказывает, а не переводит в зрители.
+
+## Проверка модулей Prosody
+
+Автономные тесты с заглушками Prosody (нужен Lua 5.4):
 
 ```
 lua chusoft/deploy/prosody-plugins-custom/test_chusoft_plan_limits.lua
 lua chusoft/deploy/prosody-plugins-custom/test_chusoft_events.lua
+lua chusoft/deploy/prosody-plugins-custom/test_chusoft_webinar.lua
 ```
 
 Тест проверяет логику модуля, но не настоящий Prosody: после развёртывания нужно
