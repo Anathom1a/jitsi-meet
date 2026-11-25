@@ -1,0 +1,21 @@
+/* global config */
+// Чусофт встреча: дополнения к config.js, которые docker-jitsi-meet
+// подключает из ${CONFIG}/web/custom-config.js поверх сгенерированного конфига.
+
+// Брендинг (цвета, логотип) без изменения кода: файл chusoft/branding/branding.json,
+// который nginx раздаёт по этому адресу.
+config.dynamicBrandingUrl = 'https://meet.chusoft.ru/static/chusoft-branding.json';
+
+// Кнопки записи, трансляций и транскрипции видят только те, кому их разрешает
+// JWT (context.features), то есть платные тарифы.
+config.enableFeaturesBasedOnToken = true;
+
+config.defaultLanguage = 'ru';
+config.disableThirdPartyRequests = true;
+config.analytics = { disabled: true };
+config.deeplinking = { disabled: true };
+config.legalUrls = {
+    helpCentre: 'https://chusoft.ru/meet/help',
+    privacy: 'https://chusoft.ru/meet/privacy',
+    terms: 'https://chusoft.ru/meet/terms'
+};

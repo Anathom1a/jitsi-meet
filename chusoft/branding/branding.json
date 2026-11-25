@@ -1,0 +1,19 @@
+{
+    "backgroundColor": "#0B1220",
+    "logoClickUrl": "https://meet.chusoft.ru",
+    "logoImageUrl": "https://meet.chusoft.ru/images/watermark.svg",
+    "inviteDomain": "meet.chusoft.ru",
+    "customTheme": {
+        "palette": {
+            "action01": "#1E5BD8",
+            "hover01": "#3A73E3",
+            "active01": "#1747AD",
+            "action04": "#1E5BD8",
+            "action05": "#3A73E3",
+            "action06": "#1747AD",
+            "action09": "#3A73E3",
+            "icon04": "#1747AD",
+            "focus01": "#D2DEF8"
+        }
+    }
+}
