@@ -315,6 +315,14 @@ export default async function AccountPage({
 
       <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
         <span>
+          <b>Звонки с сайта</b>
+          <span className="muted"> — кнопка «Позвонить нам»: посетитель сайта звонит по видео, вы принимаете в кабинете.</span>
+        </span>
+        <a href="/account/calls" className="btn btn-secondary">Открыть</a>
+      </section>
+
+      <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
+        <span>
           <b>Битрикс24 и amoCRM</b>
           <span className="muted"> — кнопка «Создать видеовстречу» в карточке сделки, запись и конспект в карточке.</span>
         </span>

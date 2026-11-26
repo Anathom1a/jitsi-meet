@@ -34,6 +34,7 @@ export const AUDIT_ACTIONS = {
   "tickets.shop_removed": "Отключён магазин ЮKassa для билетов",
   "crm.connected": "Подключена CRM",
   "crm.disconnected": "Отключена CRM",
+  "call_widget.saved": "Изменена кнопка «Позвонить нам»",
 } as const;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;

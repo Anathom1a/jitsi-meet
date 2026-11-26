@@ -495,4 +495,31 @@ export const MIGRATIONS: string[] = [
     UNIQUE (room, knock_id)
   );
   `,
+  `
+  -- Кнопка «Позвонить нам» для сайта клиента и очередь звонков.
+  CREATE TABLE call_widgets (
+    owner_user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    public_id TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    allowed_origins TEXT[] NOT NULL,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE
+  );
+
+  CREATE TABLE call_requests (
+    public_id TEXT PRIMARY KEY,
+    owner_user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    contact TEXT NOT NULL DEFAULT '',
+    page_url TEXT NOT NULL DEFAULT '',
+    room TEXT NOT NULL,
+    status TEXT NOT NULL,
+    visitor_token_hash TEXT NOT NULL UNIQUE,
+    ip TEXT,
+    operator_user_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    accepted_at TIMESTAMPTZ,
+    last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX call_requests_owner_idx ON call_requests (owner_user_id, status, created_at);
+  `,
 ];

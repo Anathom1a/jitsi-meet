@@ -30,6 +30,7 @@ import {
   saveBrandingImage,
   saveBrandingSettings,
 } from "@/lib/branding";
+import { acceptCall, getCallWidgetByPublicId, saveCallWidget, startCall } from "@/lib/callWidget";
 import { getConfig } from "@/lib/config";
 import {
   connectAmoCrm,
@@ -60,7 +61,7 @@ import { approveKnock } from "@/lib/lobby";
 import { getMailer, tryGetMailer } from "@/lib/mailer";
 import { saveMeetingSettings } from "@/lib/meetingSummary";
 import { createMessengerLinkToken, messengerStartUrl, unlinkMessenger } from "@/lib/messengers/bot";
-import { messengerBotName, messengerConfigured } from "@/lib/messengers/registry";
+import { getMessengerClient, messengerBotName, messengerConfigured } from "@/lib/messengers/registry";
 import { shopGatewayFactory } from "@/lib/ticketGateway";
 import {
   registerForWebinar,
@@ -1146,4 +1147,63 @@ export async function approveKnockAction(formData: FormData): Promise<void> {
   const result = await approveKnock(await getDb(), getConfig(), user.id, token);
 
   redirect(`/lobby/${encodeURIComponent(token)}?result=${result}`);
+}
+
+export interface CallWidgetFormState extends FormState {
+  snippet?: string;
+}
+
+export async function saveCallWidgetAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const result = await saveCallWidget(await getDb(), getConfig(), user.id, {
+    title: String(formData.get("title") ?? ""),
+    origins: String(formData.get("origins") ?? ""),
+    enabled: formData.get("enabled") === "on",
+  });
+
+  if (!result.ok) {
+    return { error: result.error };
+  }
+  await audit(user.id, "call_widget.saved", result.widget.allowedOrigins.join(", "));
+  revalidatePath("/account/calls");
+
+  return { done: "Сохранено." };
+}
+
+/** Посетитель сайта встаёт в очередь (окно /call/<id>, без входа). */
+export async function startCallAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  if (String(formData.get("website") ?? "")) {
+    return { error: "Не удалось позвонить." };
+  }
+  const db = await getDb();
+  const widget = await getCallWidgetByPublicId(db, String(formData.get("w") ?? ""));
+
+  if (!widget) {
+    return { error: "Кнопка не найдена." };
+  }
+  let telegram = null;
+
+  try {
+    telegram = getTelegram();
+  } catch {
+    telegram = null;
+  }
+  const result = await startCall(db, getConfig(), { telegram, messengers: { max: getMessengerClient("max"), vk: getMessengerClient("vk") } }, widget, {
+    name: String(formData.get("name") ?? ""),
+    contact: String(formData.get("contact") ?? ""),
+    pageUrl: String(formData.get("page") ?? ""),
+    ip: await clientIp(),
+  });
+
+  if (!result.ok) {
+    return { error: result.error };
+  }
+  redirect(`/call/r/${result.visitorToken}`);
+}
+
+export async function acceptCallAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const room = await acceptCall(await getDb(), getConfig(), user.id, String(formData.get("id") ?? ""));
+
+  redirect(room ? `/meet/${room}` : "/account/calls?notice=taken");
 }
