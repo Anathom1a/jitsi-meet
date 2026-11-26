@@ -65,3 +65,12 @@ if (config.transcription) {
         translationLanguagesHead: []
     });
 }
+
+// Совместная работа: доска (Excalidraw), опросы и сессионные залы доступны на всех тарифах.
+// Опросы и сессионные залы docker-jitsi-meet включает сам (DISABLE_POLLS=0, ENABLE_BREAKOUT_ROOMS=1),
+// доску — WHITEBOARD_COLLAB_SERVER_URL_BASE и сервис whiteboard.yml (README «Доска, опросы и сессионные залы»).
+if (config.whiteboard && config.whiteboard.enabled) {
+    // Больше 25 человек на одной доске заметно тормозят у участников.
+    config.whiteboard.userLimit = 25;
+    config.whiteboard.limitUrl = 'https://chusoft.ru/meet/help/doska';
+}

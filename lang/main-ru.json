@@ -119,7 +119,18 @@
         "nickname": {
             "popover": "Выберите имя",
             "title": "Введите имя для использования чата",
-            "titleWithPolls": "Введите имя для использования чата"
+            "titleWithPolls": "Введите имя для использования чата и опросов",
+            "featureChat": "чата",
+            "featureClosedCaptions": "субтитров",
+            "featureFileSharing": "обмена файлами",
+            "featurePolls": "опросов",
+            "titleWith1Features": "Введите имя для использования {{feature1}}",
+            "titleWith2Features": "Введите имя для использования {{feature1}} и {{feature2}}",
+            "titleWith3Features": "Введите имя для использования {{feature1}}, {{feature2}} и {{feature3}}",
+            "titleWith4Features": "Введите имя для использования {{feature1}}, {{feature2}}, {{feature3}} и {{feature4}}",
+            "titleWithCC": "Введите имя для использования чата и субтитров",
+            "titleWithPollsAndCC": "Введите имя для использования чата, опросов и субтитров",
+            "titleWithPollsAndCCAndFileSharing": "Введите имя для использования чата, опросов, субтитров и файлов"
         },
         "noMessagesMessage": "В конференции пока нет никаких сообщений. Начните разговор!",
         "privateNotice": "Личное сообщение пользователю {{recipient}}",
@@ -914,6 +925,7 @@
             "submit": "Подтвердить"
         },
         "by": "По {{ name }}",
+        "closeButton": "Закрыть опрос",
         "create": {
             "addOption": "Добавить вариант",
             "answerPlaceholder": "Вариант {{index}}",
@@ -923,7 +935,10 @@
             "pollQuestion": "Вопрос опроса",
             "questionPlaceholder": "Задайте вопрос",
             "removeOption": "Удалить вариант",
-            "save": "Сохранить"
+            "save": "Сохранить",
+            "accessibilityLabel": {
+                "send": "Отправить опрос"
+            }
         },
         "errors": {
             "notUniqueOption": "Варианты должны быть уникальными"
@@ -1373,6 +1388,7 @@
         "openReactionsMenu": "Открыть меню реакций",
         "participants": "Участники",
         "pip": "Вкл режим Картинка-в-картинке",
+        "polls": "Опросы",
         "privateMessage": "Отправить личное сообщение",
         "profile": "Редактировать профиль",
         "raiseHand": "Хочу говорить",
@@ -1489,6 +1505,7 @@
         "addBackground": "Добавить фон",
         "apply": "Применять",
         "backgroundEffectError": "Не удалось применить фоновый эффект.",
+        "backgroundLimitReached": "Достигнут предел своих фонов",
         "blur": "Размытие",
         "deleteImage": "Удалить изображение",
         "desktopShare": "Общий доступ к рабочему столу",
@@ -1501,6 +1518,7 @@
         "image6": "Лес",
         "image7": "Восход",
         "none": "Нет",
+        "oldestBackgroundRemoved": "Самый старый свой фон удалён, чтобы добавить новый.",
         "pleaseWait": "Пожалуйста подождите…",
         "removeBackground": "Убрать фон",
         "slightBlur": "Легкое размытие",
@@ -1588,5 +1606,9 @@
             "heading": "Интерактивная доска"
         },
         "screenTitle": "Интерактивная доска"
+    },
+    "multiScreen": {
+        "whiteboardInactive": "Откройте доску во встрече, чтобы показать её на втором экране",
+        "whiteboardTitle": "Доска"
     }
 }
