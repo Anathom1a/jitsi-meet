@@ -57,6 +57,7 @@ import { requestEmailChange } from "@/lib/emailChange";
 import { sendVerificationEmail } from "@/lib/emailVerification";
 import { checkLoginAllowed, formatRetryAfter, recordLoginAttempt } from "@/lib/loginThrottle";
 import { getMailer, tryGetMailer } from "@/lib/mailer";
+import { saveMeetingSettings } from "@/lib/meetingSummary";
 import { createMessengerLinkToken, messengerStartUrl, unlinkMessenger } from "@/lib/messengers/bot";
 import { messengerBotName, messengerConfigured } from "@/lib/messengers/registry";
 import { shopGatewayFactory } from "@/lib/ticketGateway";
@@ -1126,4 +1127,14 @@ export async function createCrmMeetingAction(formData: FormData): Promise<void> 
   const result = await createCrmMeeting(db, getConfig(), user.id, connection, entity);
 
   redirect(`/crm/create?done=${result.room}&commented=${result.commented ? 1 : 0}`);
+}
+
+export async function saveMeetingSettingsAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+
+  await saveMeetingSettings(await getDb(), user.id, {
+    saveChat: formData.get("saveChat") === "on",
+    meetingSummary: formData.get("meetingSummary") === "on",
+  });
+  redirect("/account/settings?notice=meetings#meetings");
 }

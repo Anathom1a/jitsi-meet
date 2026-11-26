@@ -4,7 +4,9 @@ import * as z from "zod";
 
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
+import { tryGetMailer } from "@/lib/mailer";
 import { MeetingEventSchema, recordMeetingEvent } from "@/lib/meetingStats";
+import { afterMeetingEnded, storeMeetingChat } from "@/lib/meetingSummary";
 
 function authorized(header: string | null, secret: string): boolean {
   const expected = Buffer.from(`Bearer ${secret}`);
@@ -34,7 +36,18 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return Response.json({ error: "invalid_event", details: z.flattenError(parsed.error).fieldErrors }, { status: 400 });
   }
-  await recordMeetingEvent(await getDb(), parsed.data);
+  const db = await getDb();
+
+  await recordMeetingEvent(db, parsed.data);
+  if (parsed.data.type === "ended") {
+    // Итоги и чат — после записи события; сбой письма или CRM не должен вызывать повтор события.
+    try {
+      await storeMeetingChat(db, parsed.data.meeting, parsed.data.chat ?? []);
+      await afterMeetingEnded(db, getConfig(), tryGetMailer(), parsed.data.meeting);
+    } catch (error) {
+      console.error("meeting summary failed", parsed.data.meeting, error);
+    }
+  }
 
   return Response.json({ ok: true }, { status: 202 });
 }

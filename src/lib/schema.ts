@@ -462,4 +462,24 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX crm_meetings_room_idx ON crm_meetings (room);
   `,
+  `
+  -- Настройки встреч организатора: сохранять чат, присылать итоги встречи.
+  CREATE TABLE meeting_settings (
+    user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    save_chat BOOLEAN NOT NULL DEFAULT FALSE,
+    meeting_summary BOOLEAN NOT NULL DEFAULT TRUE
+  );
+
+  -- История общего чата встречи (удаляется вместе со статистикой встречи).
+  CREATE TABLE meeting_chat (
+    id BIGSERIAL PRIMARY KEY,
+    meeting_id BIGINT NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,
+    ts TIMESTAMPTZ NOT NULL,
+    name TEXT,
+    text TEXT NOT NULL
+  );
+  CREATE INDEX meeting_chat_meeting_idx ON meeting_chat (meeting_id, ts);
+
+  ALTER TABLE meetings ADD COLUMN summary_sent_at TIMESTAMPTZ;
+  `,
 ];

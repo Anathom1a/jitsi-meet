@@ -5,6 +5,7 @@ import { PERIODS, periodRange } from "./period";
 
 import { getDb } from "@/lib/db";
 import { getMeetingParticipants, getStatsReport } from "@/lib/meetingStats";
+import { getMeetingChat } from "@/lib/meetingSummary";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata = { title: "Статистика встреч — Чусофт встреча" };
@@ -39,6 +40,7 @@ export default async function StatsPage({
   const report = await getStatsReport(db, user.id, period.from, period.to);
   const selected = typeof params.meeting === "string" ? params.meeting : undefined;
   const participants = selected ? await getMeetingParticipants(db, user.id, selected) : null;
+  const chat = selected ? await getMeetingChat(db, user.id, selected) : null;
   const tiles = [
     { label: "Встреч", value: String(report.totals.meetings) },
     { label: "Общая длительность", value: formatMinutes(report.totals.totalMinutes) },
@@ -146,6 +148,22 @@ export default async function StatsPage({
               ))}
             </tbody>
           </table>
+        </section>
+      ) : null}
+
+      {chat && chat.length ? (
+        <section className="card" id="chat" style={{ marginTop: 20 }}>
+          <h2 style={{ marginTop: 0 }}>Чат встречи</h2>
+          <div style={{ maxHeight: 480, overflowY: "auto" }}>
+            {chat.map((m, i) => (
+              <p key={i} style={{ margin: "0 0 8px", whiteSpace: "pre-wrap" }}>
+                <span className="muted">
+                  {m.ts.toLocaleTimeString("ru-RU", { timeZone: "Europe/Moscow", hour: "2-digit", minute: "2-digit" })}
+                </span>{" "}
+                <b>{m.name || "Без имени"}:</b> {m.text}
+              </p>
+            ))}
+          </div>
         </section>
       ) : null}
     </>

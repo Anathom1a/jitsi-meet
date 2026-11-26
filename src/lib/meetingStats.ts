@@ -37,6 +37,11 @@ export const MeetingEventSchema = z.discriminatedUnion("type", [
     meeting: z.string().min(1).max(100),
     room: z.string().min(1).max(200),
     ts: z.number().int().positive(),
+    /** История общего чата, если организатор включил её сохранение (признак chat-history в JWT). */
+    chat: z
+      .array(z.object({ ts: z.number().int().positive(), name: z.string().max(200).optional(), text: z.string().min(1).max(2000) }))
+      .max(2000)
+      .optional(),
   }),
 ]);
 

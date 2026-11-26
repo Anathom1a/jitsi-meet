@@ -56,6 +56,8 @@ export async function createMeetToken(
     webinarRole?: "host" | "speaker" | "viewer";
     /** Фирменный виртуальный фон компании: включается сам (react/features/company-background в chusoft-meet). */
     companyBackground?: string | null;
+    /** Организатор сохраняет историю чата (mod_chusoft_events собирает её и сообщает участникам). */
+    chatHistory?: boolean;
   },
 ): Promise<string> {
   if (!config.jwtAppSecret) {
@@ -83,6 +85,7 @@ export async function createMeetToken(
         "noise-pro": flag(features.noisePro),
         webinar: flag(features.webinar),
         e2ee: flag(features.e2ee),
+        "chat-history": flag(input.chatHistory ?? false),
       },
       plan: {
         name: plan.id,

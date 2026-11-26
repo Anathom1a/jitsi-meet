@@ -301,7 +301,7 @@ describe("meeting token", () => {
     expect(payload.context).toEqual({
       user: { id: user.id, name: "Иван", email: "ivan@example.ru", moderator: "true" },
       // запись и субтитры входят в «Про», но на сервере пока выключены (MEET_SERVER_FEATURES пуст)
-      features: { recording: "false", livestreaming: "false", transcription: "false", hd: "true", "noise-pro": "true", webinar: "false", e2ee: "false" },
+      features: { recording: "false", livestreaming: "false", transcription: "false", hd: "true", "noise-pro": "true", webinar: "false", e2ee: "false", "chat-history": "false" },
       plan: { name: "pro", max_participants: 100, max_duration_min: 0 },
     });
     expect((payload.exp ?? 0) - (payload.iat ?? 0)).toBe(3600);

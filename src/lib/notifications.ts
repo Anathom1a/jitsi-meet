@@ -30,7 +30,7 @@ export function renderMail(
     "\n\n— Чусофт встреча";
   const html =
     `<p>Здравствуйте, ${escapeHtml(to.name)}!</p>` +
-    paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("") +
+    paragraphs.map((p) => `<p style="white-space:pre-line">${escapeHtml(p)}</p>`).join("") +
     (button
       ? `<p><a href="${escapeHtml(button.url)}" style="display:inline-block;padding:10px 18px;background:#1e5bd8;` +
         `color:#fff;border-radius:8px;text-decoration:none">${escapeHtml(button.label)}</a></p>`

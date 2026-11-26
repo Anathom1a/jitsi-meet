@@ -302,6 +302,31 @@ export async function notifyCrmAboutRecording(
   return sent;
 }
 
+/** Чат встречи — в карточки CRM, из которых создавалась встреча. */
+export async function notifyCrmChat(db: Db, config: AppConfig, room: string, chatText: string, fetchImpl: CrmFetch = fetch): Promise<number> {
+  const links = await db.query<CrmConnection & { entityType: CrmEntity; entityId: string }>(
+    `SELECT c.public_id AS "publicId", c.user_id::text AS "userId", c.kind, c.host,
+            m.entity_type AS "entityType", m.entity_id AS "entityId"
+       FROM crm_meetings m JOIN crm_connections c ON c.public_id = m.connection_id WHERE m.room = $1`,
+    [room],
+  );
+  let sent = 0;
+
+  for (const link of links) {
+    try {
+      await postCrmComment(db, config, link, { type: link.entityType, id: link.entityId },
+        `Чат видеовстречи «${room}»:
+
+${chatText}`.slice(0, 20_000), fetchImpl);
+      sent++;
+    } catch (error) {
+      console.error("crm chat comment failed", link.kind, room, error);
+    }
+  }
+
+  return sent;
+}
+
 // ---------- Битрикс24: локальное приложение ----------
 
 export function bitrixAppUrls(config: AppConfig, connection: Pick<CrmConnection, "publicId">) {
