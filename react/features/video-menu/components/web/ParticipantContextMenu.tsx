@@ -26,6 +26,7 @@ import { ISecondScreenSource } from '../../../multi-screen/types';
 import { QUICK_ACTION_BUTTON } from '../../../participants-pane/constants';
 import { getQuickActionButtonType } from '../../../participants-pane/functions';
 import { requestRemoteControl, stopController } from '../../../remote-control/actions';
+import BanButton from '../../../room-guard/components/web/BanButton';
 import GiveFloorButton from '../../../speaker-queue/components/web/GiveFloorButton';
 import { getParticipantMenuButtonsWithNotifyClick, showOverflowDrawer } from '../../../toolbox/functions.web';
 import { NOTIFY_CLICK_MODE } from '../../../toolbox/types';
@@ -293,6 +294,11 @@ const ParticipantContextMenu = ({
 
         if (!disableKick) {
             buttons2.push(<KickButton { ...getButtonProps(BUTTONS.KICK) } />);
+
+            // Chusoft: remove so that the participant cannot come back (room-guard).
+            buttons2.push(<BanButton
+                key = 'chusoft-ban'
+                participantID = { _getCurrentParticipantId() } />);
         }
 
         if (shouldDisplayVerification) {

@@ -23,12 +23,16 @@ import {
     IconCloseLarge,
     IconDotsHorizontal,
     IconScreenshare,
+    IconSecurityOff,
+    IconSecurityOn,
     IconVideoOff
 } from '../../../base/icons/svg';
 import { getRaiseHandsQueue } from '../../../base/participants/functions';
 import ContextMenu from '../../../base/ui/components/web/ContextMenu';
 import ContextMenuItemGroup from '../../../base/ui/components/web/ContextMenuItemGroup';
 import { isInBreakoutRoom } from '../../../breakout-rooms/functions';
+import { setRoomLocked } from '../../../room-guard/actions';
+import { isRoomLocked } from '../../../room-guard/functions';
 import { openSettingsDialog } from '../../../settings/actions.web';
 import { SETTINGS_TABS } from '../../../settings/constants';
 import { shouldShowModeratorSettings } from '../../../settings/functions.web';
@@ -118,6 +122,8 @@ export const FooterContextMenu = ({ isOpen, onDrawerClose, onMouseLeave }: IProp
         () => dispatch(openDialog('MuteEveryonesDesktopDialog', MuteEveryonesDesktopDialog)), [ dispatch ]);
 
     const openModeratorSettings = () => dispatch(openSettingsDialog(SETTINGS_TABS.MODERATOR));
+    const roomLocked = useSelector(isRoomLocked);
+    const toggleRoomLock = useCallback(() => dispatch(setRoomLocked(!roomLocked)), [ dispatch, roomLocked ]);
 
     const actions = [
         {
@@ -176,6 +182,14 @@ export const FooterContextMenu = ({ isOpen, onDrawerClose, onMouseLeave }: IProp
                     }
                 ] } />
             {raisedHandsQueue.length !== 0 && <LowerHandButton />}
+            <ContextMenuItemGroup
+                actions = { [ {
+                    accessibilityLabel: t(roomLocked ? 'chusoftRoomGuard.unlock' : 'chusoftRoomGuard.lock'),
+                    id: 'participants-pane-context-menu-chusoft-lock',
+                    icon: roomLocked ? IconSecurityOff : IconSecurityOn,
+                    onClick: toggleRoomLock,
+                    text: t(roomLocked ? 'chusoftRoomGuard.unlock' : 'chusoftRoomGuard.lock')
+                } ] } />
             {!isBreakoutRoom && isModerationSupported && (
                 <ContextMenuItemGroup actions = { actions }>
                     <div className = { classes.text }>
