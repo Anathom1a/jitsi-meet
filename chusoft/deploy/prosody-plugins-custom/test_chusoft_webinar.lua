@@ -24,10 +24,15 @@ package.loaded["util.stanza"] = {
 };
 
 local hooks, global_hooks = {}, {};
+local options = {};
 _G.module = {
     host = "conference.meet.chusoft.ru",
     get_option_string = function (_, name, d)
         if name == "muc_mapper_domain_base" then return "meet.chusoft.ru"; end
+        return d;
+    end,
+    get_option_boolean = function (_, name, d)
+        if options[name] ~= nil then return options[name]; end
         return d;
     end,
     get_option_set = function (_, _, d)
@@ -44,7 +49,13 @@ _G.module = {
     log = function () end,
 };
 
-dofile(dir .. "/mod_chusoft_webinar.lua");
+local function load_module()
+    for k in pairs(hooks) do hooks[k] = nil; end
+    for k in pairs(global_hooks) do global_hooks[k] = nil; end
+    dofile(dir .. "/mod_chusoft_webinar.lua");
+end
+
+load_module();
 
 -- Как в Prosody: обработчики по убыванию приоритета, true останавливает цепочку.
 -- extra — обработчик «mod_visitors_component» с приоритетом 7.
@@ -159,6 +170,42 @@ check(seen == 3, "webinar: lists are filled before mod_visitors_component");
 
 -- 9. Префикс без имени — не вебинар.
 check(not has_flag(new_room("vebinar-")), "bare prefix is not a webinar");
+
+-- 10. Зритель с билетом в основную комнату не проходит и в списки не попадает.
+local viewer_in_main = join(web, "ticket", token_session("vebinar-abc123", "viewer", "ticket-x"));
+check(not viewer_in_main, "webinar: viewer ticket does not open the main room");
+check(#web._data.participants == 3, "webinar: viewer is not added to participants");
+
+-- 11. Платный вебинар: без билета отказ до компонента зрителей, с билетом — дальше к нему.
+local paid = new_room("vebinar-p0123456789a");
+check(has_flag(paid), "paid webinar: visitors flag announced");
+local reached;
+local function visitors_redirect(event) reached = event.occupant.nick; return true; end
+local ok_paid, err_paid = join(paid, "free-rider", nil, nil, visitors_redirect);
+check(not ok_paid and err_paid.error == "not-allowed" and reached == nil, "paid webinar: no ticket — denied before visitors");
+check(err_paid.text:find("билет") ~= nil, "paid webinar: denial explains the ticket");
+ok_paid = join(paid, "other-ticket", token_session("vebinar-p999999999999", "viewer", "t2"), nil, visitors_redirect);
+check(not ok_paid and reached == nil, "paid webinar: ticket for another room is denied");
+join(paid, "buyer", token_session("vebinar-P0123456789A", "viewer", "t1"), nil, visitors_redirect);
+check(reached ~= nil and reached:match("/buyer$") ~= nil, "paid webinar: ticket holder reaches the visitors component");
+check(join(paid, "host", token_session("vebinar-p0123456789a", "host", "42")), "paid webinar: host joins");
+check(join(paid, "focus", nil, "focus@auth.meet.chusoft.ru/focus"), "paid webinar: focus joins");
+-- обычный вебинар билета не требует (до компонента зрителей доходит гость)
+reached = nil;
+join(new_room("vebinar-0123456789ab"), "guest", nil, nil, visitors_redirect);
+check(reached ~= nil, "free webinar: guest reaches the visitors component");
+
+-- 12. Узел зрителей: только проверка билетов, без флагов и списков.
+options.chusoft_webinar_visitor_node = true;
+load_module();
+local vroom = new_room("vebinar-p0123456789a");
+check(vroom._data.participants == nil and not has_flag(vroom), "visitor node: no lists and flags");
+local vok = join(vroom, "free-rider", nil, "x@meet.chusoft.ru/r");
+check(not vok, "visitor node: no ticket — denied");
+check(join(vroom, "buyer", token_session("vebinar-p0123456789a", "viewer", "t1")), "visitor node: ticket holder joins");
+check(join(vroom, "focus", nil, "focus@auth.v1.meet.chusoft.ru/focus"), "visitor node: focus from its auth domain joins");
+check(join(new_room("vebinar-0123456789ab"), "guest"), "visitor node: free webinar guest joins");
+options.chusoft_webinar_visitor_node = nil;
 
 print(failures == 0 and "\nВсе проверки пройдены" or ("\nОшибок: " .. failures));
 os.exit(failures == 0 and 0 or 1);
