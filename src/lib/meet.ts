@@ -80,6 +80,7 @@ export async function createMeetToken(
         hd: flag(features.hd),
         "noise-pro": flag(features.noisePro),
         webinar: flag(features.webinar),
+        e2ee: flag(features.e2ee),
       },
       plan: {
         name: plan.id,

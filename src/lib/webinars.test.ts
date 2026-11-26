@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { deleteAccount } from "./accountDeletion";
 import type { AppConfig } from "./config";
+import type { ServerFeature } from "./plans";
 import { type Db, openDb } from "./db";
 import { DevMailer } from "./mailer";
 import { validateRoomName } from "./personalRooms";
@@ -31,7 +32,7 @@ const config = {
   appUrl: "https://my.chusoft.ru",
   graceDays: 3,
   periodDays: 30,
-  serverFeatures: [],
+  serverFeatures: [] as ServerFeature[],
 } as AppConfig;
 
 const NOW = new Date("2026-11-25T10:00:00Z");
@@ -51,7 +52,7 @@ async function subscribe(userId: string, planId: string, endsInDays = 30) {
 
 async function claims(url: string) {
   const token = new URL(url).searchParams.get("jwt")!;
-  const { payload } = await jwtVerify(token, new TextEncoder().encode(config.jwtAppSecret));
+  const { payload } = await jwtVerify(token, new TextEncoder().encode(config.jwtAppSecret), { currentDate: NOW });
 
   return payload as { room: string; context: Record<string, Record<string, unknown>> };
 }

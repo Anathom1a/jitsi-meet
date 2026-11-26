@@ -30,6 +30,8 @@ export interface PlanFeatures {
   webinar: boolean;
   /** Брендинг компании: логотип, фон и цвета в комнатах владельца и его команды (brandingDataUrl Jitsi) */
   branding: boolean;
+  /** Сквозное шифрование (E2EE) включается само, когда организатор входит во встречу (модуль e2ee-default) */
+  e2ee: boolean;
 }
 
 /** Пункт описания тарифа; с requires — показывается, только когда функция включена на сервере. */
@@ -66,6 +68,7 @@ export const PLANS: Record<PlanId, Plan> = {
       noisePro: false,
       webinar: false,
       branding: false,
+      e2ee: false,
     },
     recordingDays: 0,
     highlights: ["До 10 участников", "Встреча до 40 минут", "Демонстрация экрана и чат"],
@@ -85,6 +88,7 @@ export const PLANS: Record<PlanId, Plan> = {
       noisePro: true,
       webinar: false,
       branding: false,
+      e2ee: false,
     },
     recordingDays: 30,
     highlights: [
@@ -112,6 +116,7 @@ export const PLANS: Record<PlanId, Plan> = {
       noisePro: true,
       webinar: true,
       branding: true,
+      e2ee: true,
     },
     recordingDays: 90,
     highlights: [
@@ -123,6 +128,7 @@ export const PLANS: Record<PlanId, Plan> = {
       "Встраивание на сайт",
       "Вебинары со зрителями",
       "Брендинг компании",
+      "Сквозное шифрование по умолчанию",
       { text: "Запись встреч, хранение 90 дней", requires: "recording" },
       { text: "Трансляции в VK Видео и RuTube", requires: "livestreaming" },
       { text: "Живые субтитры", requires: "transcription" },

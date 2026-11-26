@@ -292,7 +292,7 @@ describe("meeting token", () => {
     expect(payload.context).toEqual({
       user: { id: user.id, name: "Иван", email: "ivan@example.ru", moderator: "true" },
       // запись и субтитры входят в «Про», но на сервере пока выключены (MEET_SERVER_FEATURES пуст)
-      features: { recording: "false", livestreaming: "false", transcription: "false", hd: "true", "noise-pro": "true", webinar: "false" },
+      features: { recording: "false", livestreaming: "false", transcription: "false", hd: "true", "noise-pro": "true", webinar: "false", e2ee: "false" },
       plan: { name: "pro", max_participants: 100, max_duration_min: 0 },
     });
     expect((payload.exp ?? 0) - (payload.iat ?? 0)).toBe(3600);
@@ -309,6 +309,21 @@ describe("meeting token", () => {
       // трансляций в «Про» нет, даже если они включены на сервере
       livestreaming: "false",
     });
+  });
+
+  it("turns end-to-end encryption on by default only for the Business plan", async () => {
+    const e2ee = async (plan: (typeof PLANS)[keyof typeof PLANS]) => {
+      const { payload } = await jwtVerify(
+        await createMeetToken(config, { user, plan, room: "planerka" }),
+        new TextEncoder().encode(config.jwtAppSecret),
+      );
+
+      return (payload.context as { features: Record<string, string> }).features.e2ee;
+    };
+
+    expect(await e2ee(PLANS.business)).toBe("true");
+    expect(await e2ee(PLANS.pro)).toBe("false");
+    expect(await e2ee(PLANS.free)).toBe("false");
   });
 
   it("hides plan highlights for features that are off on the server", () => {

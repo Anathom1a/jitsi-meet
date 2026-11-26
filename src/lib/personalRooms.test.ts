@@ -14,7 +14,7 @@ import {
   saveRoom,
   validateRoomName,
 } from "./personalRooms";
-import { PLANS } from "./plans";
+import { PLANS, type ServerFeature } from "./plans";
 import { createUser, type User } from "./users";
 
 const config = {
@@ -24,7 +24,7 @@ const config = {
   jwtAppSecret: "test-secret-test-secret-test-secret",
   meetTokenTtlSec: 3600,
   appUrl: "https://my.chusoft.ru",
-  serverFeatures: [],
+  serverFeatures: [] as ServerFeature[],
 } as AppConfig;
 
 let db: Db;

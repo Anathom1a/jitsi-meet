@@ -13,6 +13,7 @@ import {
   verifyApiKey,
 } from "./apiKeys";
 import type { AppConfig } from "./config";
+import type { ServerFeature } from "./plans";
 import { type Db, openDb } from "./db";
 import { createEmbedMeeting } from "./embed";
 import { validateRoomName } from "./personalRooms";
@@ -28,7 +29,7 @@ const config = {
   appUrl: "https://my.chusoft.ru",
   graceDays: 3,
   periodDays: 30,
-  serverFeatures: [],
+  serverFeatures: [] as ServerFeature[],
 } as AppConfig;
 
 const NOW = new Date("2026-11-25T10:00:00Z");
