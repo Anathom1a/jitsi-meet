@@ -8,7 +8,7 @@
 | `env.example` | дополнить им `.env` docker-jitsi-meet |
 | `web/custom-config.js` | `${CONFIG}/web/custom-config.js` |
 | `web/custom-interface_config.js` | `${CONFIG}/web/custom-interface_config.js` |
-| `../branding/branding.json` | раздавать по `https://meet.chusoft.ru/static/chusoft-branding.json` |
+| `../branding/branding.json` | раздавать по `https://meet.chusoft.ru/static/chusoft-branding.json` (брендинг главной страницы) |
 | `prosody-plugins-custom/mod_chusoft_plan_limits.lua` | `${CONFIG}/prosody/prosody-plugins-custom/` |
 | `prosody-plugins-custom/mod_chusoft_events.lua` | `${CONFIG}/prosody/prosody-plugins-custom/` |
 | `prosody-plugins-custom/mod_chusoft_webinar.lua` | `${CONFIG}/prosody/prosody-plugins-custom/` |
@@ -112,6 +112,20 @@ API кабинета (`POST /api/v1/meetings`, см. `/account/developers`). Д�
 
 Проверить на тестовом сервере: ведущий начинает вебинар из кабинета, зритель по ссылке попадает
 в режим зрителя, обычная встреча при переполнении по-прежнему отказывает, а не переводит в зрители.
+
+## Брендинг компаний
+
+`web/custom-config.js` задаёт `config.brandingDataUrl = "https://my.chusoft.ru/api/branding"`: в комнате клиент
+Jitsi запрашивает `?conferenceFqn=<комната>` и получает брендинг (логотип, фон, цвет кнопок) компании-владельца
+комнаты на тарифе «Бизнес», а для остальных комнат — стандартный брендинг Чусофт встречи (то же, что в
+`branding/branding.json`). На главной странице комнаты нет, там остаётся статичный файл.
+
+Владельца комнаты кабинет определяет по постоянной комнате, вебинару, комнате встраивания (`c<id>-…`),
+разовой комнате, в которую организатор входил из кабинета (30 дней), и запланированной встрече. Участники
+команды получают брендинг владельца команды. Брендинг настраивается в кабинете: «Брендинг компании».
+
+Ответ кабинета разрешён для `MEET_URL` (CORS) и кешируется на минуту. Если кабинет недоступен, встреча
+открывается с оформлением Jitsi по умолчанию из `custom-interface_config.js`.
 
 ## Проверка модулей Prosody
 
