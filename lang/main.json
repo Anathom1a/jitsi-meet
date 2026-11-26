@@ -613,6 +613,8 @@
         "title": "Shared Document"
     },
     "e2ee": {
+        "autoDisabledDescription": "A participant joined whose app does not support end-to-end encryption, so it was turned off for everyone to see and hear each other. You can turn it back on in the security options.",
+        "autoDisabledTitle": "End-to-end encryption turned off",
         "labelToolTip": "Audio and Video Communication on this call is end-to-end encrypted"
     },
     "embedMeeting": {

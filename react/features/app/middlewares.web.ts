@@ -7,6 +7,7 @@ import '../base/media/middleware';
 import '../deep-linking/middleware.web';
 import '../dynamic-branding/middleware';
 import '../e2ee/middleware';
+import '../e2ee-default/middleware';
 import '../external-api/middleware';
 import '../keyboard-shortcuts/middleware';
 import '../multi-screen/middleware.web';
