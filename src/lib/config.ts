@@ -48,6 +48,16 @@ export interface AppConfig {
   telegramBotUsername: string;
   /** Секрет вебхука: Telegram присылает его в X-Telegram-Bot-Api-Secret-Token. */
   telegramWebhookSecret: string;
+  /** Бот MAX (dev.max.ru): токен, имя бота для ссылки max.ru/<имя>?start=…, секрет вебхука (X-Max-Bot-Api-Secret). */
+  maxBotToken: string;
+  maxBotUsername: string;
+  maxWebhookSecret: string;
+  /** Бот сообщества VK (Callback API): ключ доступа сообщества, короткое имя для vk.me/<имя>, строка подтверждения и секрет. */
+  vkGroupToken: string;
+  vkGroupScreenName: string;
+  vkGroupId: number;
+  vkConfirmationCode: string;
+  vkCallbackSecret: string;
   /** Секрет, с которым Prosody (mod_chusoft_events) присылает события встреч. */
   meetEventsSecret: string;
   /**
@@ -118,6 +128,14 @@ export function getConfig(): AppConfig {
     telegramBotToken: env.TELEGRAM_BOT_TOKEN ?? "",
     telegramBotUsername: (env.TELEGRAM_BOT_USERNAME ?? "").replace(/^@/, ""),
     telegramWebhookSecret: env.TELEGRAM_WEBHOOK_SECRET ?? "",
+    maxBotToken: env.MAX_BOT_TOKEN ?? "",
+    maxBotUsername: (env.MAX_BOT_USERNAME ?? "").replace(/^@/, ""),
+    maxWebhookSecret: env.MAX_WEBHOOK_SECRET ?? "",
+    vkGroupToken: env.VK_GROUP_TOKEN ?? "",
+    vkGroupScreenName: env.VK_GROUP_SCREEN_NAME ?? "",
+    vkGroupId: Number(env.VK_GROUP_ID ?? 0) || 0,
+    vkConfirmationCode: env.VK_CONFIRMATION_CODE ?? "",
+    vkCallbackSecret: env.VK_CALLBACK_SECRET ?? "",
     meetEventsSecret: env.MEET_EVENTS_SECRET ?? "",
     serverFeatures: parseServerFeatures(env.MEET_SERVER_FEATURES),
     recordingsSecret: env.RECORDINGS_SECRET ?? "",

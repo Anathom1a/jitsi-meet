@@ -418,4 +418,25 @@ export const MIGRATIONS: string[] = [
   CREATE UNIQUE INDEX webinar_tickets_email_idx ON webinar_tickets (webinar_id, email) WHERE status <> 'canceled';
   CREATE INDEX webinar_tickets_webinar_idx ON webinar_tickets (webinar_id, created_at);
   `,
+  `
+  -- Боты в MAX и VK: один чат на аккаунт и один аккаунт на чат в каждом мессенджере.
+  CREATE TABLE messenger_links (
+    platform TEXT NOT NULL,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    chat_key TEXT NOT NULL,
+    username TEXT,
+    linked_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (platform, user_id),
+    UNIQUE (platform, chat_key)
+  );
+
+  CREATE TABLE messenger_link_tokens (
+    token_hash TEXT PRIMARY KEY,
+    platform TEXT NOT NULL,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  `,
 ];

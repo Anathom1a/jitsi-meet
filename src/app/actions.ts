@@ -47,6 +47,8 @@ import { requestEmailChange } from "@/lib/emailChange";
 import { sendVerificationEmail } from "@/lib/emailVerification";
 import { checkLoginAllowed, formatRetryAfter, recordLoginAttempt } from "@/lib/loginThrottle";
 import { getMailer, tryGetMailer } from "@/lib/mailer";
+import { createMessengerLinkToken, messengerStartUrl, unlinkMessenger } from "@/lib/messengers/bot";
+import { messengerBotName, messengerConfigured } from "@/lib/messengers/registry";
 import { shopGatewayFactory } from "@/lib/ticketGateway";
 import {
   registerForWebinar,
@@ -1036,4 +1038,25 @@ export async function registerWebinarAction(_prev: RegisterFormState | undefined
   }
 
   return { registered: true, done: result.ticket.email };
+}
+
+/** Привязка бота MAX или VK: одноразовая ссылка, открывающая бота с токеном. */
+export async function connectMessengerAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const platform = formData.get("platform") === "vk" ? "vk" : "max";
+
+  if (!messengerConfigured(platform)) {
+    redirect("/account");
+  }
+  const token = await createMessengerLinkToken(await getDb(), platform, user.id);
+
+  redirect(messengerStartUrl(platform, messengerBotName(platform), token));
+}
+
+export async function disconnectMessengerAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const platform = formData.get("platform") === "vk" ? "vk" : "max";
+
+  await unlinkMessenger(await getDb(), platform, user.id);
+  redirect("/account?notice=messenger-unlinked");
 }

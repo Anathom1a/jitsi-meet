@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 
 import {
   checkout,
+  connectMessengerAction,
   connectTelegram,
+  disconnectMessengerAction,
   createMeeting,
   disconnectTelegram,
   releasePersonalRoom,
@@ -19,6 +21,9 @@ import { getRoomByUser } from "@/lib/personalRooms";
 import { recordingsEnabled } from "@/lib/recordings";
 import { formatRub, getPlan, PLAN_ORDER, PLANS } from "@/lib/plans";
 import { getCurrentUser } from "@/lib/session";
+import { getMessengerLink, PLATFORM_NAMES } from "@/lib/messengers/bot";
+import type { MessengerPlatform } from "@/lib/messengers/clients";
+import { messengerConfigured } from "@/lib/messengers/registry";
 import { getLinkByUser } from "@/lib/telegram/linking";
 
 export const metadata = { title: "Кабинет — Чусофт встреча" };
@@ -38,6 +43,7 @@ const NOTICES: Record<string, string> = {
   "verify-sent": "Письмо со ссылкой отправлено. Проверьте почту и папку «Спам».",
   "room-released": "Постоянная комната освобождена.",
   "telegram-unlinked": "Telegram отвязан.",
+  "messenger-unlinked": "Бот отвязан.",
   "team-joined": "Вы присоединились к команде.",
   "team-left": "Вы вышли из команды.",
   "team-deleted": "Команда удалена.",
@@ -74,6 +80,11 @@ export default async function AccountPage({
   const hasPaidPeriod = subscription !== null && planId !== "free";
   const personalRoom = await getRoomByUser(db, user.id);
   const telegramLink = await getLinkByUser(db, user.id);
+  const messengers = await Promise.all(
+    (["max", "vk"] as MessengerPlatform[])
+      .filter(messengerConfigured)
+      .map(async platform => ({ platform, link: await getMessengerLink(db, platform, user.id) })),
+  );
   const meetHost = config.meetUrl.replace(/^https?:\/\//, "");
 
   return (
@@ -282,6 +293,25 @@ export default async function AccountPage({
           </button>
         </form>
       </section>
+
+      {messengers.map(({ platform, link }) => (
+        <section key={platform} className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
+          <span>
+            <b>Бот в {PLATFORM_NAMES[platform]}</b>
+            <span className="muted">
+              {link
+                ? " — подключён. Напишите боту «встреча», чтобы создать встречу."
+                : " — создавайте встречи сообщением «встреча» в личке или в рабочем чате."}
+            </span>
+          </span>
+          <form action={link ? disconnectMessengerAction : connectMessengerAction}>
+            <input type="hidden" name="platform" value={platform} />
+            <button type="submit" className={link ? "btn btn-secondary" : "btn"}>
+              {link ? "Отвязать" : `Подключить ${PLATFORM_NAMES[platform]}`}
+            </button>
+          </form>
+        </section>
+      ))}
 
       <section className="card row" style={{ marginBottom: 32, justifyContent: "space-between" }}>
         <span>
