@@ -1,0 +1,14 @@
+{
+  "name": "chusoft-autoscaler",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Автомасштабирование видеомостов (JVB) Чусофт встречи в Yandex Cloud",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/main.mjs",
+    "test": "node --test test/"
+  }
+}
