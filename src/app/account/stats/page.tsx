@@ -63,9 +63,14 @@ export default async function StatsPage({
             </Link>
           ))}
         </div>
-        <a href={`/account/stats/export?period=${period.key}`} className="btn btn-secondary">
-          Выгрузить в Excel
-        </a>
+<div className="row" style={{ gap: 8 }}>
+          <Link href={`/account/attendance?period=${period.key}`} className="btn btn-secondary">
+            Журнал посещаемости
+          </Link>
+          <a href={`/account/stats/export?period=${period.key}`} className="btn btn-secondary">
+            Выгрузить в Excel
+          </a>
+        </div>
       </div>
 
       <div className="plans" style={{ marginBottom: 24 }}>
