@@ -1613,5 +1613,21 @@
     "multiScreen": {
         "whiteboardInactive": "Откройте доску во встрече, чтобы показать её на втором экране",
         "whiteboardTitle": "Доска"
+    },
+    "chusoftSpeaker": {
+        "duration": "Длительность выступления",
+        "end": "Завершить",
+        "extend": "+1 мин",
+        "give": "Дать слово",
+        "giveTo": "Дать слово (2 мин)",
+        "minutes_one": "{{count}} мин",
+        "minutes_other": "{{count}} мин",
+        "next": "Следующая рука: {{name}}",
+        "speaking": "Слово у {{name}}",
+        "timeUpTitle": "Время выступления закончилось",
+        "yourTurnDescription": "Микрофон включён. У вас {{minutes}} мин.",
+        "yourTurnTitle": "Вам дали слово",
+        "minutes_few": "{{count}} мин",
+        "minutes_many": "{{count}} мин"
     }
 }

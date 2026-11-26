@@ -26,6 +26,7 @@ import { ISecondScreenSource } from '../../../multi-screen/types';
 import { QUICK_ACTION_BUTTON } from '../../../participants-pane/constants';
 import { getQuickActionButtonType } from '../../../participants-pane/functions';
 import { requestRemoteControl, stopController } from '../../../remote-control/actions';
+import GiveFloorButton from '../../../speaker-queue/components/web/GiveFloorButton';
 import { getParticipantMenuButtonsWithNotifyClick, showOverflowDrawer } from '../../../toolbox/functions.web';
 import { NOTIFY_CLICK_MODE } from '../../../toolbox/types';
 import { PARTICIPANT_MENU_BUTTONS as BUTTONS } from '../../constants';
@@ -276,6 +277,11 @@ const ParticipantContextMenu = ({
         if (raisedHands) {
             buttons2.push(<LowerHandButton { ...getButtonProps(BUTTONS.LOWER_PARTICIPANT_HAND) } />);
         }
+
+        // Chusoft: give the floor with a speech timer (speaker-queue).
+        buttons2.push(<GiveFloorButton
+            key = 'chusoft-give-floor'
+            participantID = { _getCurrentParticipantId() } />);
 
         if (!disableGrantModerator && !isBreakoutRoom) {
             buttons2.push(<GrantModeratorButton { ...getButtonProps(BUTTONS.GRANT_MODERATOR) } />);

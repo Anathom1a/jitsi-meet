@@ -30,6 +30,7 @@ import ParticipantsPane from '../../../participants-pane/components/web/Particip
 import Prejoin from '../../../prejoin/components/web/Prejoin';
 import { isPrejoinPageVisible } from '../../../prejoin/functions.web';
 import ReactionAnimations from '../../../reactions/components/web/ReactionsAnimations';
+import SpeakerTimer from '../../../speaker-queue/components/web/SpeakerTimer';
 import { isTimeTimerExpiredUnacknowledged } from '../../../time-timer/functions';
 import { toggleToolboxVisible } from '../../../toolbox/actions.any';
 import { fullScreenChanged, showToolbox } from '../../../toolbox/actions.web';
@@ -265,6 +266,7 @@ class Conference extends AbstractConference<IProps, any> {
                         onMouseMove = { isMobileBrowser() ? undefined : this._onShowToolbar }>
                         <ConferenceInfo />
                         <Notice />
+                        <SpeakerTimer />
                         <div
                             className = { videospaceClassName }
                             id = 'videospace'
@@ -298,6 +300,7 @@ class Conference extends AbstractConference<IProps, any> {
                     onMouseMove = { isMobileBrowser() ? undefined : this._onShowToolbar }>
                     { _showPrejoin || _showLobby || <ConferenceInfo /> }
                     <Notice />
+                    <SpeakerTimer />
                     <div
                         className = { videospaceClassName }
                         id = 'videospace'

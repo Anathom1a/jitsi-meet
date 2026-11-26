@@ -189,6 +189,20 @@
         "dontShowAgain": "Don't show me this again",
         "installExtensionText": "Install the extension for Google Calendar and Office 365 integration"
     },
+    "chusoftSpeaker": {
+        "duration": "Speech duration",
+        "end": "End",
+        "extend": "+1 min",
+        "give": "Give the floor",
+        "giveTo": "Give the floor (2 min)",
+        "minutes_one": "{{count}} min",
+        "minutes_other": "{{count}} min",
+        "next": "Next raised hand: {{name}}",
+        "speaking": "{{name}} has the floor",
+        "timeUpTitle": "Your speaking time is over",
+        "yourTurnDescription": "Your microphone is on. You have {{minutes}} min.",
+        "yourTurnTitle": "You have the floor"
+    },
     "clientRequirements": {
         "rejectDescription": "This app version can not send or receive audio or video in this meeting.",
         "rejectTitle": "An update is required",
