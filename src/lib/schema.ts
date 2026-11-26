@@ -344,4 +344,39 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX team_domains_team_idx ON team_domains (team_id);
   `,
+  `
+  -- Онлайн-запись к специалисту: публичная страница /book/<slug> с рабочими часами (JSON по дням недели).
+  CREATE TABLE booking_pages (
+    user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    slug TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    duration_min INTEGER NOT NULL,
+    buffer_min INTEGER NOT NULL DEFAULT 0,
+    min_notice_min INTEGER NOT NULL DEFAULT 120,
+    horizon_days INTEGER NOT NULL DEFAULT 30,
+    hours JSONB NOT NULL,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  -- Записи клиентов. Одновременно на одно время записаться нельзя (частичный уникальный индекс).
+  CREATE TABLE bookings (
+    public_id TEXT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    starts_at TIMESTAMPTZ NOT NULL,
+    duration_min INTEGER NOT NULL,
+    client_name TEXT NOT NULL,
+    client_email TEXT NOT NULL,
+    comment TEXT NOT NULL DEFAULT '',
+    room TEXT NOT NULL,
+    meeting_id BIGINT REFERENCES scheduled_meetings(id) ON DELETE SET NULL,
+    cancel_token_hash TEXT NOT NULL UNIQUE,
+    canceled_at TIMESTAMPTZ,
+    reminder_sent_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE UNIQUE INDEX bookings_slot_idx ON bookings (user_id, starts_at) WHERE canceled_at IS NULL;
+  CREATE INDEX bookings_reminder_idx ON bookings (starts_at) WHERE reminder_sent_at IS NULL AND canceled_at IS NULL;
+  `,
 ];

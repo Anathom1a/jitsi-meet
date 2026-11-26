@@ -245,6 +245,20 @@ export default async function AccountPage({
 
       <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
         <span>
+          <b>Онлайн-запись клиентов</b>
+          <span className="muted">
+            {account.plan.features.booking
+              ? " — страница со свободными окнами: клиенты сами выбирают время и получают ссылку на встречу."
+              : " — запись клиентов на консультации на тарифах «Про» и «Бизнес»."}
+          </span>
+        </span>
+        <a href="/account/booking" className="btn btn-secondary">
+          {account.plan.features.booking ? "Настроить" : "Подробнее"}
+        </a>
+      </section>
+
+      <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
+        <span>
           <b>Статистика встреч</b>
           <span className="muted"> — сколько встреч, кто приходил и сколько был, выгрузка в Excel.</span>
         </span>

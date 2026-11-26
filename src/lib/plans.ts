@@ -32,6 +32,8 @@ export interface PlanFeatures {
   branding: boolean;
   /** Сквозное шифрование (E2EE) включается само, когда организатор входит во встречу (модуль e2ee-default) */
   e2ee: boolean;
+  /** Онлайн-запись клиентов: публичная страница со свободными окнами (my.chusoft.ru/book/<адрес>) */
+  booking: boolean;
 }
 
 /** Пункт описания тарифа; с requires — показывается, только когда функция включена на сервере. */
@@ -69,6 +71,7 @@ export const PLANS: Record<PlanId, Plan> = {
       webinar: false,
       branding: false,
       e2ee: false,
+      booking: false,
     },
     recordingDays: 0,
     highlights: ["До 10 участников", "Встреча до 40 минут", "Демонстрация экрана и чат"],
@@ -89,6 +92,7 @@ export const PLANS: Record<PlanId, Plan> = {
       webinar: false,
       branding: false,
       e2ee: false,
+      booking: true,
     },
     recordingDays: 30,
     highlights: [
@@ -97,6 +101,7 @@ export const PLANS: Record<PlanId, Plan> = {
       "Видео Full HD 1080p",
       "Шумоподавление Pro",
       "Постоянная комната",
+      "Онлайн-запись клиентов",
       { text: "Запись встреч, хранение 30 дней", requires: "recording" },
       { text: "Живые субтитры", requires: "transcription" },
     ],
@@ -117,6 +122,7 @@ export const PLANS: Record<PlanId, Plan> = {
       webinar: true,
       branding: true,
       e2ee: true,
+      booking: true,
     },
     recordingDays: 90,
     highlights: [
@@ -125,6 +131,7 @@ export const PLANS: Record<PlanId, Plan> = {
       "Видео Full HD 1080p",
       "Шумоподавление Pro",
       "Постоянная комната",
+      "Онлайн-запись клиентов",
       "Встраивание на сайт",
       "Вебинары со зрителями",
       "Брендинг компании",

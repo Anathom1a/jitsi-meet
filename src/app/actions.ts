@@ -10,6 +10,15 @@ import { auditOrgOf, logAudit } from "@/lib/audit";
 import { API_KEY_MAX_ACTIVE, createApiKey, revokeApiKey } from "@/lib/apiKeys";
 import { BillingError, getAccount, setAutoRenew, startCheckout } from "@/lib/billing";
 import {
+  bookSlot,
+  cancelBookingByClient,
+  cancelBookingBySpecialist,
+  getBookingPageBySlug,
+  saveBookingPage,
+  WEEKDAYS,
+  type WeeklyHours,
+} from "@/lib/booking";
+import {
   BACKGROUND_MAX_BYTES,
   type BrandingError,
   IMAGE_KINDS,
@@ -864,4 +873,76 @@ export async function removeTeamDomainAction(formData: FormData): Promise<void> 
 
   await removeTeamDomain(await getDb(), user, String(formData.get("domain") ?? ""), await clientIp());
   redirect("/account/team");
+}
+
+export async function saveBookingPageAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const hours: WeeklyHours = WEEKDAYS.map((_, i) =>
+    formData.get(`day${i}_on`) === "on"
+      ? [[String(formData.get(`day${i}_from`) ?? ""), String(formData.get(`day${i}_to`) ?? "")] as [string, string]]
+      : [],
+  );
+  const result = await saveBookingPage(await getDb(), getConfig(), user, {
+    slug: String(formData.get("slug") ?? ""),
+    title: String(formData.get("title") ?? ""),
+    description: String(formData.get("description") ?? ""),
+    durationMin: String(formData.get("durationMin") ?? ""),
+    bufferMin: String(formData.get("bufferMin") ?? "0"),
+    minNoticeMin: String(Number(formData.get("minNoticeHours") ?? 0) * 60),
+    horizonDays: String(formData.get("horizonDays") ?? ""),
+    enabled: formData.get("enabled") === "on",
+    hours,
+  });
+
+  if (!result.ok) {
+    return result.field ? { fieldErrors: { [result.field]: [result.error] } } : { error: result.error };
+  }
+  revalidatePath("/account/booking");
+
+  return { done: `Сохранено. Ссылка для клиентов: ${getConfig().appUrl}/book/${result.page.slug}` };
+}
+
+export async function cancelBookingAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+
+  await cancelBookingBySpecialist(await getDb(), getConfig(), tryGetMailer(), user, String(formData.get("id") ?? ""));
+  redirect("/account/booking?notice=canceled");
+}
+
+export interface BookFormState extends FormState {
+  /** Запись создана: время для экрана подтверждения. */
+  bookedAt?: string;
+}
+
+/** Публичная запись клиента (без входа в кабинет). */
+export async function bookSlotAction(_prev: BookFormState | undefined, formData: FormData): Promise<BookFormState> {
+  // Ловушка для ботов: поле скрыто от людей.
+  if (String(formData.get("website") ?? "")) {
+    return { error: "Не удалось записаться." };
+  }
+  const db = await getDb();
+  const page = await getBookingPageBySlug(db, String(formData.get("slug") ?? ""));
+
+  if (!page) {
+    return { error: "Страница записи не найдена." };
+  }
+  const result = await bookSlot(db, getConfig(), tryGetMailer(), page, {
+    startsAt: String(formData.get("startsAt") ?? ""),
+    name: String(formData.get("name") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    comment: String(formData.get("comment") ?? ""),
+  });
+
+  if (!result.ok) {
+    return result.field && result.field !== "startsAt" ? { fieldErrors: { [result.field]: [result.error] } } : { error: result.error };
+  }
+
+  return { bookedAt: result.booking.startsAt.toISOString(), done: result.booking.clientEmail };
+}
+
+export async function cancelBookingByClientAction(formData: FormData): Promise<void> {
+  const token = String(formData.get("token") ?? "");
+
+  await cancelBookingByClient(await getDb(), getConfig(), tryGetMailer(), token);
+  redirect(`/book/cancel/${encodeURIComponent(token)}?done=1`);
 }

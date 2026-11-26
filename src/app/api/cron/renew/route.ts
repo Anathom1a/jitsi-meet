@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { getGateway } from "@/lib/gateway";
 import { pruneApiRequests } from "@/lib/apiKeys";
 import { pruneAudit } from "@/lib/audit";
+import { sendClientReminders } from "@/lib/booking";
 import { pruneLoginAttempts } from "@/lib/loginThrottle";
 import { pruneMeetingStats } from "@/lib/meetingStats";
 import { tryGetMailer } from "@/lib/mailer";
@@ -24,7 +25,8 @@ function authorized(header: string | null, secret: string): boolean {
  * Регулярные задачи подписок. Вызывать по cron раз в час:
  *   curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://my.chusoft.ru/api/cron/renew
  * 1) напоминания о списании за 3 дня; 2) автопродление; 3) письма об отключении тарифа;
- * 4) очистка журналов; 5) напоминания о запланированных встречах (за 15 минут — запускать раз в 5 минут).
+ * 4) очистка журналов; 5) напоминания о запланированных встречах (за 15 минут — запускать раз в 5 минут);
+ * 6) напоминания клиентам онлайн-записи (за час).
  */
 export async function POST(request: Request) {
   const config = getConfig();
@@ -53,6 +55,7 @@ export async function POST(request: Request) {
     telegram = undefined;
   }
   const meetingReminders = await sendReminders(db, config, { mailer, telegram }, now);
+  const bookingReminders = await sendClientReminders(db, config, mailer, now);
 
   return Response.json({
     ...renewals,
@@ -63,5 +66,6 @@ export async function POST(request: Request) {
     prunedMeetings,
     prunedAudit,
     meetingReminders,
+    bookingReminders,
   });
 }
