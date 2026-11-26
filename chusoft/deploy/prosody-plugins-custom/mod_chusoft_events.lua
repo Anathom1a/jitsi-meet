@@ -4,8 +4,14 @@
 --   { "type": "joined", "meeting": "<uuid>", "room": "planerka", "ts": 1764064800,
 --     "occupant": { "id": "abcd1234", "name": "Анна", "user_id": "42" } }
 --   { "type": "left",   "meeting": ..., "room": ..., "ts": ..., "occupant": { "id": "abcd1234" } }
---   { "type": "ended",  "meeting": ..., "room": ..., "ts": ... }
+--   { "type": "ended",  "meeting": ..., "room": ..., "ts": ...,
+--     "chat": [ { "ts": 1764064900, "name": "Анна", "text": "Привет" }, ... ] }
 -- user_id — context.user.id из JWT (организатор), у гостей без токена его нет.
+--
+-- История чата: если в комнату вошёл организатор с признаком "chat-history": "true" в JWT
+-- (context.features, включается в кабинете), модуль один раз сообщает в чат, что история сохраняется,
+-- и собирает общие сообщения (не личные) — до CHAT_LIMIT сообщений по CHAT_TEXT_LIMIT символов.
+-- Сообщения уходят в кабинет вместе с событием ended.
 -- Служебные участники (focus, запись, транскрипция) не учитываются.
 --
 -- Подключается к MUC-компоненту: XMPP_MUC_MODULES=...,chusoft_events
@@ -17,7 +23,12 @@
 local http = require "net.http";
 local json = require "util.json";
 local jid = require "util.jid";
+local st = require "util.stanza";
 local uuid = require "util.uuid";
+
+local CHAT_LIMIT = 2000;
+local CHAT_TEXT_LIMIT = 2000;
+local CHAT_NOTICE = "Организатор сохраняет историю общего чата этой встречи. Личные сообщения не сохраняются.";
 
 local EVENTS_URL = module:get_option_string("chusoft_events_url", "");
 local EVENTS_SECRET = module:get_option_string("chusoft_events_secret", "");
@@ -79,6 +90,22 @@ local function base_event(room, event_type)
     };
 end
 
+local function feature_enabled(origin, name)
+    local features = origin and origin.jitsi_meet_context_features;
+    local value = features and features[name];
+    return value == true or value == "true";
+end
+
+local function start_chat_history(room)
+    if room._data.chusoft_chat then
+        return;
+    end
+    room._data.chusoft_chat = {};
+    -- Сообщение от имени комнаты: видят все участники, включая тех, кто вошёл раньше организатора.
+    room:broadcast_message(st.message({ type = "groupchat", from = room.jid })
+        :tag("body"):text(CHAT_NOTICE):up());
+end
+
 module:hook("muc-occupant-joined", function (event)
     local room, occupant, origin = event.room, event.occupant, event.origin;
 
@@ -87,6 +114,9 @@ module:hook("muc-occupant-joined", function (event)
     end
     if not room._data.chusoft_meeting_id then
         room._data.chusoft_meeting_id = uuid.generate();
+    end
+    if feature_enabled(origin, "chat-history") then
+        start_chat_history(room);
     end
     local user = origin and origin.jitsi_meet_context_user;
     local payload = base_event(room, "joined");
@@ -111,11 +141,38 @@ module:hook("muc-occupant-left", function (event)
     send(payload);
 end);
 
+-- Общие сообщения чата (type=groupchat с текстом). Служебные сообщения Jitsi без body (реакции, субтитры,
+-- json-message) и личные сообщения сюда не попадают.
+module:hook("muc-occupant-groupchat", function (event)
+    local room, occupant, stanza = event.room, event.occupant, event.stanza;
+    local chat = room._data.chusoft_chat;
+
+    if not chat or not occupant or #chat >= CHAT_LIMIT or is_service_occupant(occupant.nick, occupant.bare_jid) then
+        return;
+    end
+    local text = stanza:get_child_text("body");
+
+    if not text or text == "" then
+        return;
+    end
+    table.insert(chat, {
+        ts = os.time();
+        name = occupant_name(occupant);
+        text = text:sub(1, CHAT_TEXT_LIMIT);
+    });
+end, 40);
+
 module:hook("muc-room-destroyed", function (event)
     local room = event.room;
 
     if room._data.chusoft_meeting_id and not room._data.chusoft_meeting_ended then
         room._data.chusoft_meeting_ended = true;
-        send(base_event(room, "ended"));
+        local payload = base_event(room, "ended");
+        local chat = room._data.chusoft_chat;
+
+        if chat and #chat > 0 then
+            payload.chat = chat;
+        end
+        send(payload);
     end
 end);

@@ -24,6 +24,16 @@ package.loaded["net.http"] = {
         cb("", 200);
     end
 };
+local broadcasts = {};
+package.loaded["util.stanza"] = {
+    message = function (attr)
+        local m = { attr = attr, body = nil };
+        function m:tag(name) self.current = name; return self; end
+        function m:text(value) if self.current == "body" then self.body = value; end return self; end
+        function m:up() return self; end
+        return m;
+    end
+};
 local next_id = 0;
 package.loaded["util.uuid"] = { generate = function () next_id = next_id + 1; return "meeting-"..next_id; end };
 
@@ -107,6 +117,35 @@ check(#requests == 4, "room without participants sends nothing");
 local room2 = { jid = "sales@conference.meet.chusoft.ru", _data = {} };
 hooks["muc-occupant-joined"]({ room = room2, occupant = occupant(room2, "x1", "Б"), origin = {} });
 check(requests[5].opts.body.meeting == "meeting-2", "new room gets a new meeting id");
+
+-- история чата: включается организатором с признаком chat-history
+local chat_room = { jid = "urok@conference.meet.chusoft.ru", _data = {} };
+chat_room.broadcast_message = function (_, msg) table.insert(broadcasts, msg); end
+local function message(text)
+    return { get_child_text = function (_, name) if name == "body" then return text; end end };
+end
+local guest = occupant(chat_room, "g1", "Ученик");
+hooks["muc-occupant-joined"]({ room = chat_room, occupant = guest, origin = {} });
+hooks["muc-occupant-groupchat"]({ room = chat_room, occupant = guest, stanza = message("до организатора") });
+check(chat_room._data.chusoft_chat == nil and #broadcasts == 0, "no chat history without the feature");
+local teacher = occupant(chat_room, "t1", "Учитель");
+hooks["muc-occupant-joined"]({ room = chat_room, occupant = teacher,
+    origin = { jitsi_meet_context_user = { id = 7 }, jitsi_meet_context_features = { ["chat-history"] = "true" } } });
+check(#broadcasts == 1 and broadcasts[1].body:find("сохраняет") ~= nil and broadcasts[1].attr.type == "groupchat",
+    "participants are told that the chat is saved");
+hooks["muc-occupant-joined"]({ room = chat_room, occupant = occupant(chat_room, "t2", "Учитель"),
+    origin = { jitsi_meet_context_features = { ["chat-history"] = true } } });
+check(#broadcasts == 1, "notice is sent once");
+now = now + 5;
+hooks["muc-occupant-groupchat"]({ room = chat_room, occupant = guest, stanza = message("Здравствуйте!") });
+hooks["muc-occupant-groupchat"]({ room = chat_room, occupant = guest, stanza = message(nil) });
+hooks["muc-occupant-groupchat"]({ room = chat_room, occupant = occupant(chat_room, "focus", nil, "focus@auth.meet.chusoft.ru"),
+    stanza = message("служебное") });
+hooks["muc-room-destroyed"]({ room = chat_room });
+local ended = requests[#requests].opts.body;
+check(ended.type == "ended" and #ended.chat == 1 and ended.chat[1].text == "Здравствуйте!" and ended.chat[1].name == "Ученик"
+    and ended.chat[1].ts == now, "chat history is sent with the ended event");
+check(requests[4].opts.body.chat == nil, "meetings without the feature send no chat");
 
 print(failures == 0 and "ALL PASSED" or (failures .. " FAILED"));
 os.exit(failures == 0 and 0 or 1);
