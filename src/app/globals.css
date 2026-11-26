@@ -364,3 +364,73 @@ td {
 .field textarea {
   resize: vertical;
 }
+
+/* Телефоны и кабинет внутри приложения «Чусофт встреча» (WebView). */
+@media (max-width: 640px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  .header .container {
+    height: 56px;
+  }
+
+  .nav {
+    gap: 12px;
+    font-size: 14px;
+  }
+
+  main {
+    padding: 20px 0 40px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .grid-2,
+  .plans {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .card.row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .card.row > .btn,
+  .card.row > form > .btn,
+  .card.row > a.btn {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  /* Широкие таблицы (журнал посещаемости, отчёты) прокручиваются внутри карточки. */
+  .card:has(> table) {
+    overflow-x: auto;
+  }
+
+  th,
+  td {
+    padding: 8px 6px;
+  }
+
+  .row input[type="text"] {
+    min-width: 0;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px; /* иначе iOS увеличивает страницу при вводе */
+  }
+
+  .auth {
+    margin-top: 0;
+  }
+}
