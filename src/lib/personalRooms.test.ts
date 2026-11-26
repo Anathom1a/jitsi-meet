@@ -24,6 +24,7 @@ const config = {
   jwtAppSecret: "test-secret-test-secret-test-secret",
   meetTokenTtlSec: 3600,
   appUrl: "https://my.chusoft.ru",
+  serverFeatures: [],
 } as AppConfig;
 
 let db: Db;

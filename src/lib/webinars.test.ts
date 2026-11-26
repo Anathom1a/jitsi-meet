@@ -31,6 +31,7 @@ const config = {
   appUrl: "https://my.chusoft.ru",
   graceDays: 3,
   periodDays: 30,
+  serverFeatures: [],
 } as AppConfig;
 
 const NOW = new Date("2026-11-25T10:00:00Z");

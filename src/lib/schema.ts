@@ -280,4 +280,37 @@ export const MIGRATIONS: string[] = [
     used_at TIMESTAMPTZ NOT NULL
   );
   `,
+  `
+  -- Разовые комнаты, в которые входил организатор из кабинета: по ним находится владелец записи.
+  CREATE TABLE organizer_rooms (
+    room TEXT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    used_at TIMESTAMPTZ NOT NULL
+  );
+
+  -- Записи встреч (сервер записи Jibri кладёт файлы в S3) и ИИ-конспекты по ним.
+  -- user_id NULL — владелец комнаты не найден: запись удаляется по сроку, никому не показывается.
+  CREATE TABLE recordings (
+    id BIGSERIAL PRIMARY KEY,
+    public_id TEXT NOT NULL UNIQUE,
+    user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+    room TEXT NOT NULL,
+    object_key TEXT NOT NULL UNIQUE,
+    audio_key TEXT,
+    size_bytes BIGINT NOT NULL,
+    duration_sec INTEGER,
+    started_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at TIMESTAMPTZ NOT NULL,
+    summary_status TEXT,
+    summary_attempts INTEGER NOT NULL DEFAULT 0,
+    summary_started_at TIMESTAMPTZ,
+    summary_error TEXT,
+    transcript TEXT,
+    summary TEXT
+  );
+  CREATE INDEX recordings_user_idx ON recordings (user_id, created_at);
+  CREATE INDEX recordings_expires_idx ON recordings (expires_at);
+  CREATE INDEX recordings_summary_idx ON recordings (summary_status, created_at);
+  `,
 ];

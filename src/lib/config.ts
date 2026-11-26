@@ -1,3 +1,20 @@
+import { parseServerFeatures, type ServerFeature } from "./plans";
+
+export interface S3Config {
+  endpoint: string;
+  region: string;
+  bucket: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+}
+
+export interface AiApiConfig {
+  /** Базовый адрес OpenAI-совместимого API, например https://llm.api.cloud.yandex.net/v1 */
+  url: string;
+  apiKey: string;
+  model: string;
+}
+
 /**
  * Настройки из переменных окружения. Читаются при каждом вызове,
  * чтобы тесты могли подменять окружение.
@@ -33,6 +50,19 @@ export interface AppConfig {
   telegramWebhookSecret: string;
   /** Секрет, с которым Prosody (mod_chusoft_events) присылает события встреч. */
   meetEventsSecret: string;
+  /**
+   * Функции с отдельными серверами, включённые на сервисе (MEET_SERVER_FEATURES). По умолчанию — ни одной:
+   * запись, трансляции, субтитры и ИИ-конспект сильно нагружают серверы.
+   */
+  serverFeatures: ServerFeature[];
+  /** Секрет, с которым сервер записи (Jibri, chusoft/recorder) сообщает о готовой записи. */
+  recordingsSecret: string;
+  /** S3-совместимое хранилище записей в РФ (Yandex Object Storage, Selectel). */
+  s3: S3Config;
+  /** Распознавание речи: OpenAI-совместимый POST {url}/audio/transcriptions (faster-whisper, speaches и т. п.). */
+  transcribe: AiApiConfig;
+  /** Конспект: OpenAI-совместимый POST {url}/chat/completions (например, YandexGPT). */
+  summarize: AiApiConfig;
   /** SMTP для писем. Пусто — письма в тестовый ящик /dev/mail (только разработка). */
   smtpHost: string;
   smtpPort: number;
@@ -84,6 +114,25 @@ export function getConfig(): AppConfig {
     telegramBotUsername: (env.TELEGRAM_BOT_USERNAME ?? "").replace(/^@/, ""),
     telegramWebhookSecret: env.TELEGRAM_WEBHOOK_SECRET ?? "",
     meetEventsSecret: env.MEET_EVENTS_SECRET ?? "",
+    serverFeatures: parseServerFeatures(env.MEET_SERVER_FEATURES),
+    recordingsSecret: env.RECORDINGS_SECRET ?? "",
+    s3: {
+      endpoint: (env.S3_ENDPOINT || "https://storage.yandexcloud.net").replace(/\/$/, ""),
+      region: env.S3_REGION || "ru-central1",
+      bucket: env.S3_BUCKET ?? "",
+      accessKeyId: env.S3_ACCESS_KEY_ID ?? "",
+      secretAccessKey: env.S3_SECRET_ACCESS_KEY ?? "",
+    },
+    transcribe: {
+      url: (env.TRANSCRIBE_API_URL ?? "").replace(/\/$/, ""),
+      apiKey: env.TRANSCRIBE_API_KEY ?? "",
+      model: env.TRANSCRIBE_MODEL || "whisper-1",
+    },
+    summarize: {
+      url: (env.SUMMARY_API_URL ?? "").replace(/\/$/, ""),
+      apiKey: env.SUMMARY_API_KEY ?? "",
+      model: env.SUMMARY_MODEL ?? "",
+    },
     smtpHost: env.SMTP_HOST ?? "",
     smtpPort: num(env.SMTP_PORT, 465),
     smtpSecure: (env.SMTP_SECURE ?? "true") !== "false",

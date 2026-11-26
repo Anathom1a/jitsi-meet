@@ -4,6 +4,7 @@ import type { AppConfig } from "./config";
 import type { Db } from "./db";
 import { escapeHtml, type Mailer } from "./mailer";
 import { eraseUserMeetingData } from "./meetingStats";
+import { expireUserRecordings } from "./recordings";
 import { type User, verifyPassword } from "./users";
 
 export type DeleteAccountResult = "deleted" | "wrong-password";
@@ -33,6 +34,8 @@ export async function deleteAccount(
   await db.query("DELETE FROM subscriptions WHERE user_id = $1", [user.id]);
   await db.query("DELETE FROM personal_rooms WHERE user_id = $1", [user.id]);
   await eraseUserMeetingData(db, user.id);
+  // Конспекты стираются сразу, файлы записей удалит ближайшая очистка (POST /api/cron/recordings).
+  await expireUserRecordings(db, user.id, now);
   // Своя команда удаляется (участники возвращаются на свои тарифы), членство в чужой снимается.
   await db.query("DELETE FROM teams WHERE owner_user_id = $1", [user.id]);
   await db.query("DELETE FROM team_members WHERE user_id = $1", [user.id]);

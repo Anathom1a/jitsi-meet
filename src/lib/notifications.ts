@@ -7,7 +7,7 @@ import { DAY_MS } from "./subscription";
 /** За сколько дней до автосписания напоминать. */
 export const REMINDER_DAYS = 3;
 
-interface Recipient {
+export interface Recipient {
   email: string;
   name: string;
 }
@@ -17,7 +17,7 @@ export function formatDate(date: Date): string {
 }
 
 /** Собирает письмо в одном стиле: текстовая и HTML-версии. */
-function renderMail(
+export function renderMail(
   to: Recipient,
   subject: string,
   paragraphs: string[],

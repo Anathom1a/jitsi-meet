@@ -5,10 +5,23 @@
  */
 export type PlanId = "free" | "pro" | "business";
 
+/**
+ * Функции, которым нужны отдельные серверы (Jibri, Jigasi + Vosk, распознавание речи и языковая модель).
+ * Они сильно нагружают инфраструктуру, поэтому включаются на всём сервисе переменной MEET_SERVER_FEATURES.
+ * Пока функция не включена, её нет ни в JWT, ни в описании тарифов, даже если она входит в тариф.
+ */
+export const SERVER_FEATURES = ["recording", "livestreaming", "transcription", "summary"] as const;
+export type ServerFeature = (typeof SERVER_FEATURES)[number];
+
 export interface PlanFeatures {
+  /** Запись встреч на сервере (Jibri → S3 → кабинет) */
   recording: boolean;
+  /** Трансляции в VK Видео и RuTube (Jibri в режиме RTMP) */
   livestreaming: boolean;
+  /** Живые субтитры (Jigasi + Vosk) */
   transcription: boolean;
+  /** ИИ-конспект по записи встречи: расшифровка и краткое содержание */
+  summary: boolean;
   /** Видео 1080p и демонстрация экрана до 30 кадров/с (модуль premium-quality в chusoft-meet) */
   hd: boolean;
   /** Шумоподавление Pro на нейросети DeepFilterNet3 вместо стандартного RNNoise */
@@ -18,6 +31,9 @@ export interface PlanFeatures {
   /** Брендинг компании: логотип, фон и цвета в комнатах владельца и его команды (brandingDataUrl Jitsi) */
   branding: boolean;
 }
+
+/** Пункт описания тарифа; с requires — показывается, только когда функция включена на сервере. */
+export type Highlight = string | { text: string; requires: ServerFeature };
 
 export interface Plan {
   id: PlanId;
@@ -29,7 +45,9 @@ export interface Plan {
   /** 0 — без ограничения */
   maxDurationMin: number;
   features: PlanFeatures;
-  highlights: string[];
+  /** Сколько дней хранится запись встречи. 0 — записи нет. */
+  recordingDays: number;
+  highlights: Highlight[];
 }
 
 export const PLANS: Record<PlanId, Plan> = {
@@ -39,7 +57,17 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 0,
     maxParticipants: 10,
     maxDurationMin: 40,
-    features: { recording: false, livestreaming: false, transcription: false, hd: false, noisePro: false, webinar: false, branding: false },
+    features: {
+      recording: false,
+      livestreaming: false,
+      transcription: false,
+      summary: false,
+      hd: false,
+      noisePro: false,
+      webinar: false,
+      branding: false,
+    },
+    recordingDays: 0,
     highlights: ["До 10 участников", "Встреча до 40 минут", "Демонстрация экрана и чат"],
   },
   pro: {
@@ -48,8 +76,26 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 490,
     maxParticipants: 100,
     maxDurationMin: 0,
-    features: { recording: true, livestreaming: false, transcription: false, hd: true, noisePro: true, webinar: false, branding: false },
-    highlights: ["До 100 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Шумоподавление Pro", "Постоянная комната", "Запись встреч"],
+    features: {
+      recording: true,
+      livestreaming: false,
+      transcription: true,
+      summary: false,
+      hd: true,
+      noisePro: true,
+      webinar: false,
+      branding: false,
+    },
+    recordingDays: 30,
+    highlights: [
+      "До 100 участников",
+      "Без ограничения по времени",
+      "Видео Full HD 1080p",
+      "Шумоподавление Pro",
+      "Постоянная комната",
+      { text: "Запись встреч, хранение 30 дней", requires: "recording" },
+      { text: "Живые субтитры", requires: "transcription" },
+    ],
   },
   business: {
     id: "business",
@@ -57,8 +103,31 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 1490,
     maxParticipants: 200,
     maxDurationMin: 0,
-    features: { recording: true, livestreaming: true, transcription: false, hd: true, noisePro: true, webinar: true, branding: true },
-    highlights: ["До 200 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Шумоподавление Pro", "Постоянная комната", "Встраивание на сайт", "Вебинары со зрителями", "Брендинг компании", "Запись и трансляции"],
+    features: {
+      recording: true,
+      livestreaming: true,
+      transcription: true,
+      summary: true,
+      hd: true,
+      noisePro: true,
+      webinar: true,
+      branding: true,
+    },
+    recordingDays: 90,
+    highlights: [
+      "До 200 участников",
+      "Без ограничения по времени",
+      "Видео Full HD 1080p",
+      "Шумоподавление Pro",
+      "Постоянная комната",
+      "Встраивание на сайт",
+      "Вебинары со зрителями",
+      "Брендинг компании",
+      { text: "Запись встреч, хранение 90 дней", requires: "recording" },
+      { text: "Трансляции в VK Видео и RuTube", requires: "livestreaming" },
+      { text: "Живые субтитры", requires: "transcription" },
+      { text: "ИИ-конспект встречи", requires: "summary" },
+    ],
   },
 };
 
@@ -70,6 +139,36 @@ export function isPlanId(value: unknown): value is PlanId {
 
 export function getPlan(id: string): Plan {
   return isPlanId(id) ? PLANS[id] : PLANS.free;
+}
+
+/** Разбирает MEET_SERVER_FEATURES: "recording,livestreaming". Неизвестные имена пропускаются. */
+export function parseServerFeatures(value: string | undefined): ServerFeature[] {
+  const names = (value ?? "").split(/[\s,]+/).filter(Boolean);
+
+  return SERVER_FEATURES.filter((feature) => names.includes(feature));
+}
+
+/**
+ * Функции тарифа с учётом того, что включено на сервере. Конспект строится по записи,
+ * поэтому без записи его нет.
+ */
+export function availableFeatures(plan: Plan, enabled: readonly ServerFeature[]): PlanFeatures {
+  const on = (feature: ServerFeature) => plan.features[feature] && enabled.includes(feature);
+
+  return {
+    ...plan.features,
+    recording: on("recording"),
+    livestreaming: on("livestreaming"),
+    transcription: on("transcription"),
+    summary: on("summary") && on("recording"),
+  };
+}
+
+/** Описание тарифа без функций, выключенных на сервере. */
+export function planHighlights(plan: Plan, enabled: readonly ServerFeature[]): string[] {
+  const features = availableFeatures(plan, enabled);
+
+  return plan.highlights.flatMap((item) => (typeof item === "string" ? [item] : features[item.requires] ? [item.text] : []));
 }
 
 export function isPaid(plan: Plan): boolean {

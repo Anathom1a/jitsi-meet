@@ -326,6 +326,15 @@ export async function recordBrandedRoom(db: Db, config: AppConfig, room: string,
   );
 }
 
+/** Запоминает разовую комнату за организатором, который открыл её из кабинета (владелец записи встречи). */
+export async function recordOrganizerRoom(db: Db, room: string, userId: string, now = new Date()): Promise<void> {
+  await db.query(
+    `INSERT INTO organizer_rooms (room, user_id, used_at) VALUES ($1, $2, $3)
+     ON CONFLICT (room) DO UPDATE SET user_id = EXCLUDED.user_id, used_at = EXCLUDED.used_at`,
+    [room, userId, now],
+  );
+}
+
 /** Имя комнаты из conferenceFqn Jitsi: «room» или «tenant/room». */
 export function roomFromFqn(fqn: string | null): string | null {
   if (!fqn) {
@@ -344,7 +353,11 @@ export function roomFromFqn(fqn: string | null): string | null {
   return room && room === last.toLowerCase() ? room : null;
 }
 
-async function roomOwner(db: Db, room: string, now: Date): Promise<string | null> {
+/**
+ * Владелец комнаты: постоянная комната, вебинар, встраивание, разовая комната из кабинета
+ * или запланированная встреча. По нему выбирается брендинг и кому отдать запись встречи.
+ */
+export async function roomOwner(db: Db, room: string, now: Date): Promise<string | null> {
   const personal = await db.query<{ id: string }>("SELECT user_id::text AS id FROM personal_rooms WHERE name = $1", [room]);
 
   if (personal[0]) {
@@ -368,6 +381,14 @@ async function roomOwner(db: Db, room: string, now: Date): Promise<string | null
 
   if (branded[0]) {
     return branded[0].id;
+  }
+  const organizer = await db.query<{ id: string }>(
+    "SELECT user_id::text AS id FROM organizer_rooms WHERE room = $1 AND used_at > $2",
+    [room, since],
+  );
+
+  if (organizer[0]) {
+    return organizer[0].id;
   }
   const scheduled = await db.query<{ id: string }>(
     `SELECT user_id::text AS id FROM scheduled_meetings

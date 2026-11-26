@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { formatRub, type Plan } from "@/lib/plans";
+import { getConfig } from "@/lib/config";
+import { formatRub, planHighlights, type Plan } from "@/lib/plans";
 
 export function PlanCard({ plan, current, children }: { plan: Plan; current?: boolean; children?: ReactNode }) {
   return (
@@ -14,7 +15,7 @@ export function PlanCard({ plan, current, children }: { plan: Plan; current?: bo
         {plan.priceRub > 0 ? <small> / месяц</small> : null}
       </div>
       <ul>
-        {plan.highlights.map((item) => (
+        {planHighlights(plan, getConfig().serverFeatures).map((item) => (
           <li key={item}>{item}</li>
         ))}
       </ul>

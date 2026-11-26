@@ -16,6 +16,7 @@ import { getAccount, listPayments } from "@/lib/billing";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { getRoomByUser } from "@/lib/personalRooms";
+import { recordingsEnabled } from "@/lib/recordings";
 import { formatRub, getPlan, PLAN_ORDER, PLANS } from "@/lib/plans";
 import { getCurrentUser } from "@/lib/session";
 import { getLinkByUser } from "@/lib/telegram/linking";
@@ -219,6 +220,18 @@ export default async function AccountPage({
           {account.plan.features.branding && !account.viaTeam ? "Настроить" : "Подробнее"}
         </a>
       </section>
+
+      {recordingsEnabled(config) ? (
+        <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
+          <span>
+            <b>Записи встреч</b>
+            <span className="muted"> — скачать запись{config.serverFeatures.includes("summary") ? " и прочитать ИИ-конспект" : ""}.</span>
+          </span>
+          <a href="/account/recordings" className="btn btn-secondary">
+            Открыть записи
+          </a>
+        </section>
+      ) : null}
 
       <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
         <span>

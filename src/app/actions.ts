@@ -20,6 +20,7 @@ import {
 } from "@/lib/branding";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
+import { deleteRecording } from "@/lib/recordings";
 import { getGateway } from "@/lib/gateway";
 import { EMBED_PLANS } from "@/lib/embed";
 import { requestEmailChange } from "@/lib/emailChange";
@@ -724,4 +725,20 @@ export async function resetBrandingAction(): Promise<void> {
 
   await resetBranding(await getDb(), user.id);
   redirect("/account/branding?notice=reset");
+}
+
+export async function deleteRecordingAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  let notice = "deleted";
+
+  try {
+    if (!(await deleteRecording(await getDb(), getConfig(), user.id, id))) {
+      notice = "missing";
+    }
+  } catch (error) {
+    console.error("recording delete failed", error);
+    notice = "delete-failed";
+  }
+  redirect(`/account/recordings?notice=${notice}`);
 }

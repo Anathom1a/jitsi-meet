@@ -12,7 +12,7 @@ import {
 import type { AppConfig } from "./config";
 import { type Db, openDb } from "./db";
 import { createMeetToken, generateRoomName, sanitizeRoomName } from "./meet";
-import { PLANS } from "./plans";
+import { availableFeatures, parseServerFeatures, planHighlights, PLANS } from "./plans";
 import { DAY_MS, effectivePlanId, nextPeriodEnd } from "./subscription";
 import {
   createSession,
@@ -42,6 +42,11 @@ const config: AppConfig = {
   telegramBotUsername: "",
   telegramWebhookSecret: "",
   meetEventsSecret: "",
+  serverFeatures: [],
+  recordingsSecret: "",
+  s3: { endpoint: "https://storage.yandexcloud.net", region: "ru-central1", bucket: "", accessKeyId: "", secretAccessKey: "" },
+  transcribe: { url: "", apiKey: "", model: "whisper-1" },
+  summarize: { url: "", apiKey: "", model: "" },
   smtpHost: "",
   smtpPort: 465,
   smtpSecure: true,
@@ -286,10 +291,33 @@ describe("meeting token", () => {
     expect(payload.room).toBe("planerka");
     expect(payload.context).toEqual({
       user: { id: user.id, name: "Иван", email: "ivan@example.ru", moderator: "true" },
-      features: { recording: "true", livestreaming: "false", transcription: "false", hd: "true", "noise-pro": "true", webinar: "false" },
+      // запись и субтитры входят в «Про», но на сервере пока выключены (MEET_SERVER_FEATURES пуст)
+      features: { recording: "false", livestreaming: "false", transcription: "false", hd: "true", "noise-pro": "true", webinar: "false" },
       plan: { name: "pro", max_participants: 100, max_duration_min: 0 },
     });
     expect((payload.exp ?? 0) - (payload.iat ?? 0)).toBe(3600);
+  });
+
+  it("passes server-gated features only when they are enabled on the server", async () => {
+    const enabled = { ...config, serverFeatures: parseServerFeatures("recording, transcription,livestreaming,unknown") };
+    const token = await createMeetToken(enabled, { user, plan: PLANS.pro, room: "planerka" });
+    const { payload } = await jwtVerify(token, new TextEncoder().encode(config.jwtAppSecret));
+
+    expect((payload.context as { features: Record<string, string> }).features).toMatchObject({
+      recording: "true",
+      transcription: "true",
+      // трансляций в «Про» нет, даже если они включены на сервере
+      livestreaming: "false",
+    });
+  });
+
+  it("hides plan highlights for features that are off on the server", () => {
+    expect(planHighlights(PLANS.business, [])).not.toContain("ИИ-конспект встречи");
+    expect(planHighlights(PLANS.business, [])).toContain("Брендинг компании");
+    expect(planHighlights(PLANS.business, ["recording", "summary"])).toContain("ИИ-конспект встречи");
+    // конспект строится по записи: без записи его нет
+    expect(availableFeatures(PLANS.business, ["summary"]).summary).toBe(false);
+    expect(planHighlights(PLANS.business, ["summary"])).not.toContain("ИИ-конспект встречи");
   });
 
   it("refuses to sign without a secret", async () => {

@@ -2,7 +2,7 @@ import { SignJWT } from "jose";
 import { randomBytes } from "node:crypto";
 
 import type { AppConfig } from "./config";
-import type { Plan } from "./plans";
+import { availableFeatures, type Plan } from "./plans";
 import type { User } from "./users";
 
 /**
@@ -61,6 +61,8 @@ export async function createMeetToken(
   }
   const now = Math.floor((input.now ?? new Date()).getTime() / 1000);
   const { plan, user } = input;
+  // Запись, трансляции и субтитры уходят в токен, только если они включены на сервере (MEET_SERVER_FEATURES).
+  const features = availableFeatures(plan, config.serverFeatures);
 
   return new SignJWT({
     room: input.room,
@@ -72,12 +74,12 @@ export async function createMeetToken(
         moderator: flag(input.moderator ?? true),
       },
       features: {
-        recording: flag(plan.features.recording),
-        livestreaming: flag(plan.features.livestreaming),
-        transcription: flag(plan.features.transcription),
-        hd: flag(plan.features.hd),
-        "noise-pro": flag(plan.features.noisePro),
-        webinar: flag(plan.features.webinar),
+        recording: flag(features.recording),
+        livestreaming: flag(features.livestreaming),
+        transcription: flag(features.transcription),
+        hd: flag(features.hd),
+        "noise-pro": flag(features.noisePro),
+        webinar: flag(features.webinar),
       },
       plan: {
         name: plan.id,
