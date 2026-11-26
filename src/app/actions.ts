@@ -8,6 +8,16 @@ import * as z from "zod";
 import { deleteAccount } from "@/lib/accountDeletion";
 import { API_KEY_MAX_ACTIVE, createApiKey, revokeApiKey } from "@/lib/apiKeys";
 import { BillingError, getAccount, setAutoRenew, startCheckout } from "@/lib/billing";
+import {
+  BACKGROUND_MAX_BYTES,
+  type BrandingError,
+  type ImageKind,
+  LOGO_MAX_BYTES,
+  removeBrandingImage,
+  resetBranding,
+  saveBrandingImage,
+  saveBrandingSettings,
+} from "@/lib/branding";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { getGateway } from "@/lib/gateway";
@@ -662,4 +672,56 @@ export async function deleteWebinarAction(formData: FormData): Promise<void> {
 
   await deleteWebinar(await getDb(), user, String(formData.get("room") ?? ""));
   redirect("/account/webinars?notice=deleted");
+}
+
+const BRANDING_ERRORS: Record<BrandingError, string> = {
+  plan_required: "Брендинг доступен владельцу тарифа «Бизнес».",
+  color: "Цвет — в формате #RRGGBB.",
+  url: "Ссылка должна начинаться с https://.",
+  image_type: "Подойдёт PNG, JPEG или WebP (логотип — ещё и SVG).",
+  image_size: `Логотип — до ${LOGO_MAX_BYTES / 1024} КБ, фон — до ${BACKGROUND_MAX_BYTES / 1024 / 1024} МБ.`,
+};
+
+export async function saveBrandingAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const db = await getDb();
+  const config = getConfig();
+  const result = await saveBrandingSettings(db, config, user.id, {
+    accentColor: String(formData.get("accentColor") ?? ""),
+    backgroundColor: String(formData.get("backgroundColor") ?? ""),
+    logoClickUrl: String(formData.get("logoClickUrl") ?? ""),
+  });
+
+  if ("error" in result) {
+    return { error: BRANDING_ERRORS[result.error] };
+  }
+  for (const kind of [ "logo", "background" ] as ImageKind[]) {
+    const file = formData.get(kind);
+
+    if (file instanceof File && file.size > 0) {
+      const saved = await saveBrandingImage(db, config, user.id, kind, new Uint8Array(await file.arrayBuffer()));
+
+      if ("error" in saved) {
+        return { error: `${kind === "logo" ? "Логотип" : "Фон"}: ${BRANDING_ERRORS[saved.error]}` };
+      }
+    }
+  }
+  revalidatePath("/account/branding");
+
+  return { done: "Брендинг сохранён. Во встречах он появится в течение минуты." };
+}
+
+export async function removeBrandingImageAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const kind = formData.get("kind") === "background" ? "background" : "logo";
+
+  await removeBrandingImage(await getDb(), user.id, kind);
+  redirect("/account/branding");
+}
+
+export async function resetBrandingAction(): Promise<void> {
+  const user = await requireUser();
+
+  await resetBranding(await getDb(), user.id);
+  redirect("/account/branding?notice=reset");
 }

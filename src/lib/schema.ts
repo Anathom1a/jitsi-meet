@@ -258,4 +258,26 @@ export const MIGRATIONS: string[] = [
     PRIMARY KEY (webinar_id, email)
   );
   `,
+  `
+  -- Брендинг компании (тариф «Бизнес»): логотип, фон и цвета комнат владельца и его команды.
+  CREATE TABLE brandings (
+    user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    public_id TEXT NOT NULL UNIQUE,
+    accent_color TEXT,
+    background_color TEXT,
+    logo_click_url TEXT,
+    logo BYTEA,
+    logo_type TEXT,
+    background BYTEA,
+    background_type TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  -- Разовые комнаты, в которые входил организатор с брендингом: по ним Jitsi узнаёт брендинг.
+  CREATE TABLE branded_rooms (
+    room TEXT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    used_at TIMESTAMPTZ NOT NULL
+  );
+  `,
 ];

@@ -208,6 +208,20 @@ export default async function AccountPage({
 
       <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
         <span>
+          <b>Брендинг компании</b>
+          <span className="muted">
+            {account.plan.features.branding
+              ? " — ваш логотип, фон и цвета во встречах компании."
+              : " — логотип и цвета компании во встречах на тарифе «Бизнес»."}
+          </span>
+        </span>
+        <a href="/account/branding" className="btn btn-secondary">
+          {account.plan.features.branding && !account.viaTeam ? "Настроить" : "Подробнее"}
+        </a>
+      </section>
+
+      <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
+        <span>
           <b>Календарь</b>
           <span className="muted"> — запланировать встречу, разослать приглашения, подписка для Яндекс Календаря.</span>
         </span>

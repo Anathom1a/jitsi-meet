@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { getAccount } from "@/lib/billing";
+import { recordBrandedRoom } from "@/lib/branding";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { createMeetToken, meetingUrl, sanitizeRoomName } from "@/lib/meet";
@@ -43,6 +44,11 @@ export async function GET(_request: Request, ctx: { params: Promise<{ room: stri
     return redirectTo(meetingUrl(config, room));
   }
   const { plan } = await getAccount(db, config, user.id);
+
+  if (access.role === "free") {
+    // Брендинг компании организатора увидят и гости, пришедшие по ссылке.
+    await recordBrandedRoom(db, config, room, user.id);
+  }
   const token = await createMeetToken(config, {
     user,
     plan,

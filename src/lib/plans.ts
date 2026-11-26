@@ -15,6 +15,8 @@ export interface PlanFeatures {
   noisePro: boolean;
   /** Режим вебинара: ведущий и спикеры в комнате, зрители на узлах visitors Jitsi (mod_chusoft_webinar) */
   webinar: boolean;
+  /** Брендинг компании: логотип, фон и цвета в комнатах владельца и его команды (brandingDataUrl Jitsi) */
+  branding: boolean;
 }
 
 export interface Plan {
@@ -37,7 +39,7 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 0,
     maxParticipants: 10,
     maxDurationMin: 40,
-    features: { recording: false, livestreaming: false, transcription: false, hd: false, noisePro: false, webinar: false },
+    features: { recording: false, livestreaming: false, transcription: false, hd: false, noisePro: false, webinar: false, branding: false },
     highlights: ["До 10 участников", "Встреча до 40 минут", "Демонстрация экрана и чат"],
   },
   pro: {
@@ -46,7 +48,7 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 490,
     maxParticipants: 100,
     maxDurationMin: 0,
-    features: { recording: true, livestreaming: false, transcription: false, hd: true, noisePro: true, webinar: false },
+    features: { recording: true, livestreaming: false, transcription: false, hd: true, noisePro: true, webinar: false, branding: false },
     highlights: ["До 100 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Шумоподавление Pro", "Постоянная комната", "Запись встреч"],
   },
   business: {
@@ -55,8 +57,8 @@ export const PLANS: Record<PlanId, Plan> = {
     priceRub: 1490,
     maxParticipants: 200,
     maxDurationMin: 0,
-    features: { recording: true, livestreaming: true, transcription: false, hd: true, noisePro: true, webinar: true },
-    highlights: ["До 200 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Шумоподавление Pro", "Постоянная комната", "Встраивание на сайт", "Вебинары со зрителями", "Запись и трансляции"],
+    features: { recording: true, livestreaming: true, transcription: false, hd: true, noisePro: true, webinar: true, branding: true },
+    highlights: ["До 200 участников", "Без ограничения по времени", "Видео Full HD 1080p", "Шумоподавление Pro", "Постоянная комната", "Встраивание на сайт", "Вебинары со зрителями", "Брендинг компании", "Запись и трансляции"],
   },
 };
 
