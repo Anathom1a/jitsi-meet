@@ -50,6 +50,7 @@ const config: AppConfig = {
   vkConfirmationCode: "",
   vkCallbackSecret: "",
   meetEventsSecret: "",
+  meetLobbyUrl: "",
   serverFeatures: [],
   recordingsSecret: "",
   dataEncryptionKey: "",

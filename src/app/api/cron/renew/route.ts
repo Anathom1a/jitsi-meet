@@ -7,6 +7,7 @@ import { getGateway } from "@/lib/gateway";
 import { pruneApiRequests } from "@/lib/apiKeys";
 import { pruneAudit } from "@/lib/audit";
 import { sendClientReminders } from "@/lib/booking";
+import { pruneKnocks } from "@/lib/lobby";
 import { pruneLoginAttempts } from "@/lib/loginThrottle";
 import { pruneMeetingStats } from "@/lib/meetingStats";
 import { tryGetMailer } from "@/lib/mailer";
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
   const prunedApiRequests = await pruneApiRequests(db, now);
   const prunedMeetings = await pruneMeetingStats(db, now);
   const prunedAudit = await pruneAudit(db, now);
+  await pruneKnocks(db, now);
   let telegram;
 
   try {

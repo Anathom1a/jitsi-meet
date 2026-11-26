@@ -47,6 +47,14 @@ export const MeetingEventSchema = z.discriminatedUnion("type", [
 
 export type MeetingEvent = z.infer<typeof MeetingEventSchema>;
 
+/** Стук гостя в зал ожидания (mod_chusoft_lobby): в статистику не идёт. */
+export const KnockEventSchema = z.object({
+  type: z.literal("knock"),
+  room: z.string().min(1).max(200),
+  ts: z.number().int().positive(),
+  knock: z.object({ id: z.string().regex(/^k[A-Za-z0-9]{1,40}$/), name: z.string().min(1).max(200) }),
+});
+
 /** Аккаунт кабинета по id из токена: «42» — пользователь, «embed-7-…» — владелец ключа 7. */
 async function resolveOwner(db: Db, tokenUserId: string | undefined): Promise<string | null> {
   if (!tokenUserId) {

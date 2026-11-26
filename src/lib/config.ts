@@ -60,6 +60,8 @@ export interface AppConfig {
   vkCallbackSecret: string;
   /** Секрет, с которым Prosody (mod_chusoft_events) присылает события встреч. */
   meetEventsSecret: string;
+  /** Адрес mod_chusoft_lobby_http для кнопки «Пустить», например http://xmpp.meet.jitsi:5280/chusoft-lobby/approve */
+  meetLobbyUrl: string;
   /**
    * Функции с отдельными серверами, включённые на сервисе (MEET_SERVER_FEATURES). По умолчанию — ни одной:
    * запись, трансляции, субтитры и ИИ-конспект сильно нагружают серверы.
@@ -137,6 +139,7 @@ export function getConfig(): AppConfig {
     vkConfirmationCode: env.VK_CONFIRMATION_CODE ?? "",
     vkCallbackSecret: env.VK_CALLBACK_SECRET ?? "",
     meetEventsSecret: env.MEET_EVENTS_SECRET ?? "",
+    meetLobbyUrl: env.MEET_LOBBY_URL ?? "",
     serverFeatures: parseServerFeatures(env.MEET_SERVER_FEATURES),
     recordingsSecret: env.RECORDINGS_SECRET ?? "",
     dataEncryptionKey: env.DATA_ENCRYPTION_KEY ?? "",

@@ -482,4 +482,17 @@ export const MIGRATIONS: string[] = [
 
   ALTER TABLE meetings ADD COLUMN summary_sent_at TIMESTAMPTZ;
   `,
+  `
+  -- Стуки гостей в зал ожидания (mod_chusoft_lobby): кнопка «Пустить» в мессенджере ведёт на /lobby/<токен>.
+  CREATE TABLE lobby_knocks (
+    token_hash TEXT PRIMARY KEY,
+    room TEXT NOT NULL,
+    knock_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    owner_user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    approved_at TIMESTAMPTZ,
+    UNIQUE (room, knock_id)
+  );
+  `,
 ];

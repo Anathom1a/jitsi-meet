@@ -4,8 +4,11 @@ import * as z from "zod";
 
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
+import { getTelegram } from "@/lib/telegram/client";
 import { tryGetMailer } from "@/lib/mailer";
-import { MeetingEventSchema, recordMeetingEvent } from "@/lib/meetingStats";
+import { handleKnock } from "@/lib/lobby";
+import { KnockEventSchema, MeetingEventSchema, recordMeetingEvent } from "@/lib/meetingStats";
+import { getMessengerClient } from "@/lib/messengers/registry";
 import { afterMeetingEnded, storeMeetingChat } from "@/lib/meetingSummary";
 
 function authorized(header: string | null, secret: string): boolean {
@@ -30,6 +33,27 @@ export async function POST(request: Request) {
     body = await request.json();
   } catch {
     return Response.json({ error: "invalid_json" }, { status: 400 });
+  }
+  const knock = KnockEventSchema.safeParse(body);
+
+  if (knock.success) {
+    let telegram = null;
+
+    try {
+      telegram = getTelegram();
+    } catch {
+      telegram = null;
+    }
+    try {
+      await handleKnock(await getDb(), getConfig(), {
+        telegram,
+        messengers: { max: getMessengerClient("max"), vk: getMessengerClient("vk") },
+      }, knock.data);
+    } catch (error) {
+      console.error("lobby knock failed", knock.data.room, error);
+    }
+
+    return Response.json({ ok: true }, { status: 202 });
   }
   const parsed = MeetingEventSchema.safeParse(body);
 

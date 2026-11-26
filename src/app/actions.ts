@@ -56,6 +56,7 @@ import { EMBED_PLANS } from "@/lib/embed";
 import { requestEmailChange } from "@/lib/emailChange";
 import { sendVerificationEmail } from "@/lib/emailVerification";
 import { checkLoginAllowed, formatRetryAfter, recordLoginAttempt } from "@/lib/loginThrottle";
+import { approveKnock } from "@/lib/lobby";
 import { getMailer, tryGetMailer } from "@/lib/mailer";
 import { saveMeetingSettings } from "@/lib/meetingSummary";
 import { createMessengerLinkToken, messengerStartUrl, unlinkMessenger } from "@/lib/messengers/bot";
@@ -1137,4 +1138,12 @@ export async function saveMeetingSettingsAction(formData: FormData): Promise<voi
     meetingSummary: formData.get("meetingSummary") === "on",
   });
   redirect("/account/settings?notice=meetings#meetings");
+}
+
+export async function approveKnockAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const token = String(formData.get("token") ?? "");
+  const result = await approveKnock(await getDb(), getConfig(), user.id, token);
+
+  redirect(`/lobby/${encodeURIComponent(token)}?result=${result}`);
 }
