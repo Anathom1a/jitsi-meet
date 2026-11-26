@@ -189,6 +189,20 @@
         "dontShowAgain": "Don't show me this again",
         "installExtensionText": "Install the extension for Google Calendar and Office 365 integration"
     },
+    "chusoftCabinet": {
+        "heroSubtitle": "Video meetings in the browser and in the app. Guests join by link without registration.",
+        "heroTitle": "Chusoft Meet",
+        "newMeeting": "New meeting",
+        "sections": {
+            "booking": "Online booking",
+            "calendar": "Calendar",
+            "plans": "Plan",
+            "recordings": "Recordings",
+            "stats": "Statistics",
+            "webinars": "Webinars"
+        },
+        "title": "Account"
+    },
     "chusoftRoomGuard": {
         "ban": "Remove without return",
         "banConfirm": "Remove this participant? They will not be able to come back to this meeting with the same link.",

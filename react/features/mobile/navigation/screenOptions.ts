@@ -112,6 +112,14 @@ export const chatScreenOptions = presentationScreenOptions;
 /**
  * Dial-IN Info screen options and transition types.
  */
+/**
+ * Chusoft: screen options for the cabinet inside the app.
+ */
+export const cabinetScreenOptions = {
+    ...presentationScreenOptions,
+    headerLeft: screenHeaderCloseButton(goBackToWelcomeScreen)
+};
+
 export const dialInSummaryScreenOptions = {
     ...presentationScreenOptions,
     headerLeft: screenHeaderCloseButton(goBackToWelcomeScreen)

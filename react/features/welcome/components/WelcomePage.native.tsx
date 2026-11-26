@@ -24,6 +24,7 @@ import Button from '../../base/ui/components/native/Button';
 import Input from '../../base/ui/components/native/Input';
 import { BUTTON_TYPES } from '../../base/ui/constants.native';
 import getUnsafeRoomText from '../../base/util/getUnsafeRoomText.native';
+import WelcomeHero from '../../chusoft-cabinet/components/native/WelcomeHero';
 import WelcomePageTabs
     from '../../mobile/navigation/components/welcome/components/WelcomePageTabs';
 
@@ -370,6 +371,9 @@ class WelcomePage extends AbstractWelcomePage<IProps> {
     _renderFullUI() {
         return (
             <>
+                <WelcomeHero
+                    hidden = { this.state.isSettingsScreenFocused || this.state._fieldFocused }
+                    navigation = { this.props.navigation } />
                 { this._renderRoomNameInput() }
                 <View style = { styles.welcomePage as ViewStyle }>
                     <WelcomePageTabs

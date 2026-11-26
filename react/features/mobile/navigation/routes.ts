@@ -1,4 +1,5 @@
 export const screen = {
+    cabinet: 'Chusoft Cabinet',
     conference: {
         audioTranslation: 'Audio Translation',
         breakoutRooms: 'Breakout Rooms',

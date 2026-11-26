@@ -4,6 +4,7 @@ import React, { useCallback } from 'react';
 import { connect } from 'react-redux';
 
 import { IReduxState, IStore } from '../../../app/types';
+import CabinetScreen from '../../../chusoft-cabinet/components/native/CabinetScreen';
 import DialInSummary from '../../../invite/components/dial-in-summary/native/DialInSummary';
 import Prejoin from '../../../prejoin/components/native/Prejoin';
 import UnsafeRoomWarning from '../../../prejoin/components/native/UnsafeRoomWarning';
@@ -16,6 +17,7 @@ import { _ROOT_NAVIGATION_READY } from '../actionTypes';
 import { rootNavigationRef } from '../rootNavigationContainerRef';
 import { screen } from '../routes';
 import {
+    cabinetScreenOptions,
     conferenceNavigationContainerScreenOptions,
     connectingScreenOptions,
     dialInSummaryScreenOptions,
@@ -69,6 +71,10 @@ const RootNavigationContainer = ({ dispatch, isWelcomePageAvailable }: IProps) =
                         component = { WelcomePage }
                         name = { screen.welcome.main }
                         options = { welcomeScreenOptions } />
+                    <RootStack.Screen // @ts-ignore
+                        component = { CabinetScreen }
+                        name = { screen.cabinet }
+                        options = { cabinetScreenOptions } />
                     <RootStack.Screen // @ts-ignore
                         component = { DialInSummary }
                         name = { screen.dialInSummary }
