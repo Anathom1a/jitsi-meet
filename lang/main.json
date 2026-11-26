@@ -1733,6 +1733,7 @@
         "backgroundEffectError": "Failed to apply background effect.",
         "backgroundLimitReached": "Custom background limit reached",
         "blur": "Blur",
+        "companyBackground": "Company background",
         "deleteImage": "Delete image",
         "desktopShare": "Desktop share",
         "desktopShareError": "Could not create desktop share",

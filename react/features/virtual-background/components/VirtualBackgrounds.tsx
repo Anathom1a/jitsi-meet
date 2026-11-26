@@ -11,6 +11,7 @@ import Icon from '../../base/icons/components/Icon';
 import { IconCloseLarge } from '../../base/icons/svg';
 import Tooltip from '../../base/tooltip/components/Tooltip';
 import Spinner from '../../base/ui/components/web/Spinner';
+import { getVirtualBackgroundImages } from '../../company-background/functions';
 import { showWarningNotification } from '../../notifications/actions';
 import { NOTIFICATION_TIMEOUT_TYPE } from '../../notifications/constants';
 import {
@@ -502,11 +503,10 @@ function VirtualBackgrounds({
  */
 function _mapStateToProps(state: IReduxState) {
     const config = state['features/base/config'];
-    const dynamicBrandingImages = state['features/dynamic-branding'].virtualBackgrounds;
-    const hasBrandingImages = Boolean(dynamicBrandingImages.length);
 
     return {
-        _images: (hasBrandingImages && dynamicBrandingImages) || IMAGES,
+        // Chusoft: the company background first, branding backgrounds are added to the defaults.
+        _images: getVirtualBackgroundImages(state, IMAGES),
         _showUploadButton: !config.virtualBackground?.disableAddingImages
     };
 }

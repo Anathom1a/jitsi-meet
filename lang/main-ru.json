@@ -1509,6 +1509,7 @@
         "backgroundEffectError": "Не удалось применить фоновый эффект.",
         "backgroundLimitReached": "Достигнут предел своих фонов",
         "blur": "Размытие",
+        "companyBackground": "Фон компании",
         "deleteImage": "Удалить изображение",
         "desktopShare": "Общий доступ к рабочему столу",
         "desktopShareError": "Не удалось создать общий доступ к рабочему столу",
