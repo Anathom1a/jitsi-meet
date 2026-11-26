@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import * as z from "zod";
 
 import { deleteAccount } from "@/lib/accountDeletion";
+import { auditOrgOf, logAudit } from "@/lib/audit";
 import { API_KEY_MAX_ACTIVE, createApiKey, revokeApiKey } from "@/lib/apiKeys";
 import { BillingError, getAccount, setAutoRenew, startCheckout } from "@/lib/billing";
 import {
@@ -23,6 +24,14 @@ import {
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { deleteRecording } from "@/lib/recordings";
+import {
+  addTeamDomain,
+  type DomainError,
+  joinTeamByDomain,
+  removeTeamDomain,
+  setDomainAutoJoin,
+  verifyTeamDomain,
+} from "@/lib/teamDomains";
 import { getGateway } from "@/lib/gateway";
 import { EMBED_PLANS } from "@/lib/embed";
 import { requestEmailChange } from "@/lib/emailChange";
@@ -152,6 +161,8 @@ export async function login(_prev: FormState | undefined, formData: FormData): P
   if (!user) {
     return { error: "Неверный email или пароль" };
   }
+  // Сотрудник с почтой на подтверждённом домене компании сам попадает в её команду.
+  await joinTeamByDomain(db, getConfig(), user);
   await startSession(user.id);
   afterLogin(formData.get("room"), formData.get("team"));
 }
@@ -325,6 +336,16 @@ async function requireUser() {
   return user;
 }
 
+/** Запись в журнал действий администратора от имени текущего пользователя. */
+async function audit(
+  userId: string,
+  action: Parameters<typeof logAudit>[1]["action"],
+  details: string | null = null,
+  orgId?: string,
+): Promise<void> {
+  await logAudit(await getDb(), { orgId, actorId: userId, action, details, ip: await clientIp() });
+}
+
 export async function createMeeting(formData: FormData): Promise<void> {
   await requireUser();
   const input = String(formData.get("room") ?? "").trim();
@@ -374,7 +395,10 @@ export async function resendVerification(): Promise<void> {
 export async function toggleAutoRenew(formData: FormData): Promise<void> {
   const user = await requireUser();
 
-  await setAutoRenew(await getDb(), user.id, formData.get("enabled") === "true");
+  const enabled = formData.get("enabled") === "true";
+
+  await setAutoRenew(await getDb(), user.id, enabled);
+  await audit(user.id, "subscription.auto_renew", enabled ? "включено" : "выключено");
   redirect("/account");
 }
 
@@ -439,13 +463,19 @@ export async function createApiKeyAction(
       : { fieldErrors: { name: ["Укажите название ключа, например «Сайт школы»"] } };
   }
 
+  await audit(user.id, "api_key.created", String(formData.get("name") ?? "").trim().slice(0, 60));
+
   return { key: result.key };
 }
 
 export async function revokeApiKeyAction(formData: FormData): Promise<void> {
   const user = await requireUser();
 
-  await revokeApiKey(await getDb(), user.id, String(formData.get("id") ?? ""));
+  const id = String(formData.get("id") ?? "");
+
+  if (await revokeApiKey(await getDb(), user.id, id)) {
+    await audit(user.id, "api_key.revoked", `ключ №${id}`);
+  }
   redirect("/account/developers?notice=revoked");
 }
 
@@ -543,11 +573,13 @@ const TEAM_ERRORS: Record<TeamError, string> = {
 
 export async function createTeamAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
   const user = await requireUser();
-  const result = await createTeam(await getDb(), getConfig(), user, String(formData.get("name") ?? ""));
+  const name = String(formData.get("name") ?? "").trim().slice(0, 80);
+  const result = await createTeam(await getDb(), getConfig(), user, name);
 
   if ("error" in result) {
     return { error: TEAM_ERRORS[result.error] };
   }
+  await audit(user.id, "team.created", name);
   redirect("/account/team");
 }
 
@@ -559,6 +591,7 @@ export async function inviteMemberAction(_prev: FormState | undefined, formData:
   if ("error" in result) {
     return { error: TEAM_ERRORS[result.error] };
   }
+  await audit(user.id, "team.invite_sent", email.trim().toLowerCase());
 
   return { done: `Приглашение отправлено на ${email.trim().toLowerCase()}.` };
 }
@@ -566,35 +599,57 @@ export async function inviteMemberAction(_prev: FormState | undefined, formData:
 export async function renameTeamAction(formData: FormData): Promise<void> {
   const user = await requireUser();
 
-  await renameTeam(await getDb(), user, String(formData.get("name") ?? ""));
+  const name = String(formData.get("name") ?? "").trim().slice(0, 80);
+
+  if (await renameTeam(await getDb(), user, name)) {
+    await audit(user.id, "team.renamed", name);
+  }
   redirect("/account/team");
 }
 
 export async function revokeInviteAction(formData: FormData): Promise<void> {
   const user = await requireUser();
 
-  await revokeInvite(await getDb(), user, String(formData.get("id") ?? ""));
+  const db = await getDb();
+  const id = String(formData.get("id") ?? "");
+  const invite = await db.query<{ email: string }>("SELECT email FROM team_invites WHERE token_hash = $1", [id]);
+
+  if (await revokeInvite(db, user, id)) {
+    await audit(user.id, "team.invite_revoked", invite[0]?.email ?? null);
+  }
   redirect("/account/team");
 }
 
 export async function removeMemberAction(formData: FormData): Promise<void> {
   const user = await requireUser();
 
-  await removeMember(await getDb(), user, String(formData.get("id") ?? ""));
+  const db = await getDb();
+  const id = String(formData.get("id") ?? "");
+  const member = /^\d+$/.test(id) ? await db.query<{ email: string }>("SELECT email FROM users WHERE id = $1", [id]) : [];
+
+  if (await removeMember(db, user, id)) {
+    await audit(user.id, "team.member_removed", member[0]?.email ?? null);
+  }
   redirect("/account/team");
 }
 
 export async function leaveTeamAction(): Promise<void> {
   const user = await requireUser();
 
-  await leaveTeam(await getDb(), user);
+  const orgId = await auditOrgOf(await getDb(), user.id);
+
+  if (await leaveTeam(await getDb(), user)) {
+    await audit(user.id, "team.member_left", user.email, orgId);
+  }
   redirect("/account?notice=team-left");
 }
 
 export async function deleteTeamAction(): Promise<void> {
   const user = await requireUser();
 
-  await deleteTeam(await getDb(), user);
+  if (await deleteTeam(await getDb(), user)) {
+    await audit(user.id, "team.deleted", null, user.id);
+  }
   redirect("/account?notice=team-deleted");
 }
 
@@ -606,6 +661,7 @@ export async function acceptInviteAction(formData: FormData): Promise<void> {
   if ("error" in result) {
     redirect(`/team/join?token=${encodeURIComponent(token)}&error=${result.error}`);
   }
+  await audit(user.id, "team.member_joined", user.email);
   redirect("/account?notice=team-joined");
 }
 
@@ -645,6 +701,7 @@ export async function createWebinarAction(_prev: FormState | undefined, formData
   if ("error" in result) {
     return { error: WEBINAR_ERRORS[result.error] };
   }
+  await audit(user.id, "webinar.created", result.webinar.title);
   redirect(`/webinar/${result.webinar.room}`);
 }
 
@@ -673,7 +730,11 @@ export async function removeSpeakerAction(formData: FormData): Promise<void> {
 export async function deleteWebinarAction(formData: FormData): Promise<void> {
   const user = await requireUser();
 
-  await deleteWebinar(await getDb(), user, String(formData.get("room") ?? ""));
+  const room = String(formData.get("room") ?? "");
+
+  if (await deleteWebinar(await getDb(), user, room)) {
+    await audit(user.id, "webinar.deleted", room);
+  }
   redirect("/account/webinars?notice=deleted");
 }
 
@@ -716,6 +777,7 @@ export async function saveBrandingAction(_prev: FormState | undefined, formData:
       }
     }
   }
+  await audit(user.id, "branding.saved");
   revalidatePath("/account/branding");
 
   return { done: "Брендинг сохранён. Во встречах он появится в течение минуты." };
@@ -727,6 +789,7 @@ export async function removeBrandingImageAction(formData: FormData): Promise<voi
   const kind: ImageKind = isImageKind(value) ? value : "logo";
 
   await removeBrandingImage(await getDb(), user.id, kind);
+  await audit(user.id, "branding.image_removed", IMAGE_LABELS[kind]);
   redirect("/account/branding");
 }
 
@@ -734,6 +797,7 @@ export async function resetBrandingAction(): Promise<void> {
   const user = await requireUser();
 
   await resetBranding(await getDb(), user.id);
+  await audit(user.id, "branding.reset");
   redirect("/account/branding?notice=reset");
 }
 
@@ -751,4 +815,53 @@ export async function deleteRecordingAction(formData: FormData): Promise<void> {
     notice = "delete-failed";
   }
   redirect(`/account/recordings?notice=${notice}`);
+}
+
+const DOMAIN_ERRORS: Record<DomainError, string> = {
+  not_owner: "Домены добавляет владелец команды.",
+  plan_required: "Вход по корпоративной почте доступен на тарифе «Бизнес».",
+  domain: "Укажите домен, например romashka.ru.",
+  public_domain: "Публичные почтовые сервисы (mail.ru, yandex.ru, gmail.com и т. п.) добавить нельзя.",
+  taken: "Этот домен уже подключён к другой команде.",
+  limit: "Не больше 5 доменов.",
+  not_found: "Домен не найден.",
+};
+
+export async function addTeamDomainAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const result = await addTeamDomain(await getDb(), getConfig(), user, String(formData.get("domain") ?? ""), await clientIp());
+
+  if ("error" in result) {
+    return { error: DOMAIN_ERRORS[result.error] };
+  }
+  revalidatePath("/account/team");
+
+  return { done: `Домен ${result.domain} добавлен. Добавьте запись TXT и нажмите «Проверить».` };
+}
+
+export async function verifyTeamDomainAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const result = await verifyTeamDomain(await getDb(), getConfig(), user, String(formData.get("domain") ?? ""), await clientIp());
+
+  redirect(`/account/team?domain=${"error" in result ? "error" : result.verified ? "verified" : "pending"}`);
+}
+
+export async function setDomainAutoJoinAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+
+  await setDomainAutoJoin(
+    await getDb(),
+    user,
+    String(formData.get("domain") ?? ""),
+    formData.get("autoJoin") === "true",
+    await clientIp(),
+  );
+  redirect("/account/team");
+}
+
+export async function removeTeamDomainAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+
+  await removeTeamDomain(await getDb(), user, String(formData.get("domain") ?? ""), await clientIp());
+  redirect("/account/team");
 }

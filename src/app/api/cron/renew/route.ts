@@ -5,6 +5,7 @@ import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { getGateway } from "@/lib/gateway";
 import { pruneApiRequests } from "@/lib/apiKeys";
+import { pruneAudit } from "@/lib/audit";
 import { pruneLoginAttempts } from "@/lib/loginThrottle";
 import { pruneMeetingStats } from "@/lib/meetingStats";
 import { tryGetMailer } from "@/lib/mailer";
@@ -43,6 +44,7 @@ export async function POST(request: Request) {
   const prunedLoginAttempts = await pruneLoginAttempts(db, now);
   const prunedApiRequests = await pruneApiRequests(db, now);
   const prunedMeetings = await pruneMeetingStats(db, now);
+  const prunedAudit = await pruneAudit(db, now);
   let telegram;
 
   try {
@@ -59,6 +61,7 @@ export async function POST(request: Request) {
     prunedLoginAttempts,
     prunedApiRequests,
     prunedMeetings,
+    prunedAudit,
     meetingReminders,
   });
 }

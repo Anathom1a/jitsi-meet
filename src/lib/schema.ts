@@ -319,4 +319,29 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE brandings ADD COLUMN virtual_background_type TEXT;
   ALTER TABLE brandings ADD COLUMN virtual_background_default BOOLEAN NOT NULL DEFAULT TRUE;
   `,
+  `
+  -- Журнал действий администратора компании (владельца команды / тарифа «Бизнес»).
+  CREATE TABLE audit_log (
+    id BIGSERIAL PRIMARY KEY,
+    org_user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    actor_user_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    action TEXT NOT NULL,
+    details TEXT,
+    ip TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX audit_log_org_idx ON audit_log (org_user_id, created_at);
+  CREATE INDEX audit_log_created_idx ON audit_log (created_at);
+
+  -- Домены компании: сотрудники с подтверждённой почтой на домене сами входят в команду.
+  CREATE TABLE team_domains (
+    domain TEXT PRIMARY KEY,
+    team_id BIGINT NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+    verify_token TEXT NOT NULL,
+    verified_at TIMESTAMPTZ,
+    auto_join BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX team_domains_team_idx ON team_domains (team_id);
+  `,
 ];

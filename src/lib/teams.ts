@@ -56,7 +56,7 @@ async function membershipOf(db: Db, userId: string): Promise<{ teamId: string; r
   return rows[0] ?? null;
 }
 
-async function seatsUsed(db: Db, teamId: string, now: Date): Promise<number> {
+export async function seatsUsed(db: Db, teamId: string, now: Date): Promise<number> {
   const rows = await db.query<{ count: string }>(
     `SELECT ((SELECT count(*) FROM team_members WHERE team_id = $1)
            + (SELECT count(*) FROM team_invites
