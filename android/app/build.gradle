@@ -18,7 +18,8 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
 
     defaultConfig {
-        applicationId 'org.jitsi.meet'
+        // Чусофт встреча: идентификатор в RuStore. namespace (пакет Java-кода) остаётся org.jitsi.meet.
+        applicationId 'ru.chusoft.vstrecha'
         versionCode vcode
         versionName project.appVersion
 
@@ -45,6 +46,17 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Ключ публикации: android/keystore.properties (не в git), см. chusoft/docs/rustore.md
+        if (rootProject.file('keystore.properties').exists()) {
+            def ks = new Properties()
+            rootProject.file('keystore.properties').withInputStream { ks.load(it) }
+            release {
+                storeFile rootProject.file(ks['storeFile'])
+                storePassword ks['storePassword']
+                keyAlias ks['keyAlias']
+                keyPassword ks['keyPassword']
+            }
+        }
     }
 
     buildTypes {
@@ -54,8 +66,9 @@ android {
             applicationIdSuffix ".debug"
         }
         release {
-            // Uncomment the following line for signing a test release build.
-            // signingConfig signingConfigs.debug
+            if (rootProject.file('keystore.properties').exists()) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules-release.pro'
             buildConfigField "boolean", "GOOGLE_SERVICES_ENABLED", "${googleServicesEnabled}"

@@ -4,15 +4,13 @@
 <dict>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:alpha.jitsi.net</string>
-		<string>applinks:beta.meet.jit.si</string>
-		<string>applinks:meet.jit.si</string>
+		<string>applinks:meet.chusoft.ru</string>
 	</array>
 	<key>com.apple.developer.siri</key>
 	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.org.jitsi.meet.appgroup</string>
+		<string>group.ru.chusoft.vstrecha.appgroup</string>
 	</array>
 </dict>
 </plist>

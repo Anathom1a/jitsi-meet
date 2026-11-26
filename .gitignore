@@ -124,3 +124,7 @@ react-native-sdk/sounds
 tests/.env
 test-results
 
+
+# Чусофт встреча: ключ публикации Android
+android/keystore.properties
+*.jks

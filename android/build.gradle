@@ -27,7 +27,8 @@ buildscript {
         mavenPassword = System.env.MVN_PASSWORD ?: ""
 
         // Libre build
-        libreBuild = (System.env.LIBRE_BUILD ?: "false").toBoolean()
+        // Чусофт встреча: по умолчанию сборка без сервисов Google (RuStore, устройства без Google Play)
+        libreBuild = (System.env.LIBRE_BUILD ?: "true").toBoolean()
 
         googleServicesEnabled = project.file('app/google-services.json').exists() && !libreBuild
 

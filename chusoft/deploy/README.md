@@ -12,6 +12,7 @@
 | `prosody-plugins-custom/mod_chusoft_plan_limits.lua` | `${CONFIG}/prosody/prosody-plugins-custom/` |
 | `prosody-plugins-custom/mod_chusoft_events.lua` | `${CONFIG}/prosody/prosody-plugins-custom/` |
 | `prosody-plugins-custom/mod_chusoft_webinar.lua` | `${CONFIG}/prosody/prosody-plugins-custom/` |
+| `web/assetlinks.json` | раздавать по `https://meet.chusoft.ru/.well-known/assetlinks.json` (ссылки открываются в Android-приложении, `chusoft/docs/rustore.md`) |
 | `../autoscaler/` | отдельный контейнер рядом с docker-jitsi-meet (раздел «Автомасштабирование») |
 
 `${CONFIG}` — каталог конфигурации docker-jitsi-meet (по умолчанию `~/.jitsi-meet-cfg`).

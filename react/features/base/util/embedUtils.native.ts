@@ -12,7 +12,11 @@ const JITSI_MEET_APPS = [
     'org.jitsi.meet',
 
     // Android debug app.
-    'org.jitsi.meet.debug'
+    'org.jitsi.meet.debug',
+
+    // Чусофт встреча (Android и iOS) и её отладочная сборка.
+    'ru.chusoft.vstrecha',
+    'ru.chusoft.vstrecha.debug'
 ];
 
 /**
