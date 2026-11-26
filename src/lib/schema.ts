@@ -313,4 +313,10 @@ export const MIGRATIONS: string[] = [
   CREATE INDEX recordings_expires_idx ON recordings (expires_at);
   CREATE INDEX recordings_summary_idx ON recordings (summary_status, created_at);
   `,
+  `
+  -- Фирменный виртуальный фон компании: в списке фонов во встречах компании и сам включается у сотрудников.
+  ALTER TABLE brandings ADD COLUMN virtual_background BYTEA;
+  ALTER TABLE brandings ADD COLUMN virtual_background_type TEXT;
+  ALTER TABLE brandings ADD COLUMN virtual_background_default BOOLEAN NOT NULL DEFAULT TRUE;
+  `,
 ];

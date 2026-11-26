@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { getAccount } from "@/lib/billing";
-import { recordBrandedRoom, recordOrganizerRoom } from "@/lib/branding";
+import { companyBackgroundUrl, recordBrandedRoom, recordOrganizerRoom } from "@/lib/branding";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db";
 import { createMeetToken, meetingUrl, sanitizeRoomName } from "@/lib/meet";
@@ -56,6 +56,7 @@ export async function GET(_request: Request, ctx: { params: Promise<{ room: stri
     plan,
     room,
     personalRoom: access.role === "owner" ? { lobby: access.room.lobby, password: access.room.password } : undefined,
+    companyBackground: await companyBackgroundUrl(db, config, user.id),
   });
 
   return redirectTo(meetingUrl(config, room, token));

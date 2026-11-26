@@ -35,7 +35,7 @@ export default async function BrandingPage({
       </p>
       <h1>Брендинг компании</h1>
       <p className="muted">
-        Логотип, фон и цвета во встречах вашей компании: в постоянной комнате, вебинарах, встречах из кабинета и на
+        Логотип, фон, цвета и виртуальный фон камеры во встречах вашей компании: в постоянной комнате, вебинарах, встречах из кабинета и на
         сайте через встраивание{account.team?.role === "owner" ? ", а также у всех участников команды" : ""}.
       </p>
       {params.notice === "reset" ? <div className="alert ok">Брендинг сброшен — встречи снова в стиле Чусофт встречи.</div> : null}
@@ -61,6 +61,8 @@ export default async function BrandingPage({
             logoClickUrl={branding?.logoClickUrl ?? ""}
             logoUrl={branding?.logoType ? imageUrl(config, branding, "logo") : defaultBranding(config).logoImageUrl}
             backgroundUrl={branding?.backgroundType ? imageUrl(config, branding, "background") : null}
+            virtualBackgroundUrl={branding?.virtualBackgroundType ? imageUrl(config, branding, "virtual") : null}
+            virtualBackgroundDefault={branding?.virtualBackgroundDefault ?? true}
           />
           {branding ? (
             <section className="row" style={{ marginTop: 20, gap: 16 }}>
@@ -74,6 +76,12 @@ export default async function BrandingPage({
                 <form action={removeBrandingImageAction}>
                   <input type="hidden" name="kind" value="background" />
                   <button type="submit" className="btn-link">Убрать фон</button>
+                </form>
+              ) : null}
+              {branding.virtualBackgroundType ? (
+                <form action={removeBrandingImageAction}>
+                  <input type="hidden" name="kind" value="virtual" />
+                  <button type="submit" className="btn-link">Убрать виртуальный фон</button>
                 </form>
               ) : null}
               <form action={resetBrandingAction}>

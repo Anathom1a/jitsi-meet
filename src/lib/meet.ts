@@ -54,6 +54,8 @@ export async function createMeetToken(
     personalRoom?: { lobby: boolean; password: string | null };
     /** Роль в вебинаре: пускает в основную комнату vebinar-* (mod_chusoft_webinar). */
     webinarRole?: "host" | "speaker";
+    /** Фирменный виртуальный фон компании: включается сам (react/features/company-background в chusoft-meet). */
+    companyBackground?: string | null;
   },
 ): Promise<string> {
   if (!config.jwtAppSecret) {
@@ -96,6 +98,7 @@ export async function createMeetToken(
           }
         : {}),
       ...(input.webinarRole ? { chusoft_webinar: { role: input.webinarRole } } : {}),
+      ...(input.companyBackground ? { chusoft_background: { url: input.companyBackground } } : {}),
     },
   })
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })

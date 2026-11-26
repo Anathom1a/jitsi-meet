@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 
 import { getAccount } from "./billing";
+import { companyBackgroundUrl } from "./branding";
 import type { AppConfig } from "./config";
 import type { Db } from "./db";
 import { escapeHtml, type Mailer } from "./mailer";
@@ -299,6 +300,7 @@ export async function joinWebinar(
     now,
     moderator: role === "host",
     webinarRole: role,
+    companyBackground: await companyBackgroundUrl(db, config, user.id, now),
   });
 
   return { url: meetingUrl(config, webinar.room, token), role };

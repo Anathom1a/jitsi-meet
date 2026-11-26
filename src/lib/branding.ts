@@ -7,7 +7,8 @@ import { embedRoomPrefix } from "./embed";
 import { sanitizeRoomName } from "./meet";
 
 /**
- * Брендинг компании (тариф «Бизнес»): логотип, фон и цвета в комнатах владельца и его команды.
+ * Брендинг компании (тариф «Бизнес»): логотип, фон и цвета в комнатах владельца и его команды,
+ * фирменный виртуальный фон для сотрудников.
  *
  * Jitsi запрашивает брендинг по адресу config.brandingDataUrl с параметром conferenceFqn
  * (chusoft-meet/chusoft/deploy/web/custom-config.js). Владелец комнаты определяется так:
@@ -18,13 +19,35 @@ import { sanitizeRoomName } from "./meet";
 
 export const LOGO_MAX_BYTES = 300 * 1024;
 export const BACKGROUND_MAX_BYTES = 2 * 1024 * 1024;
+/** Виртуальный фон камеры: Jitsi растягивает его под кадр, Full HD достаточно. */
+export const VIRTUAL_BACKGROUND_MAX_BYTES = 2 * 1024 * 1024;
+/** Подпись фона компании: ключ перевода virtualBackground.companyBackground в chusoft-meet. */
+export const VIRTUAL_BACKGROUND_TOOLTIP = "companyBackground";
 /** Сколько дней разовая комната остаётся за организатором с брендингом. */
 export const BRANDED_ROOM_TTL_DAYS = 30;
 
 export const DEFAULT_ACCENT = "#1e5bd8";
 export const DEFAULT_BACKGROUND = "#0b1220";
 
-export type ImageKind = "logo" | "background";
+export type ImageKind = "logo" | "background" | "virtual";
+export const IMAGE_KINDS: readonly ImageKind[] = ["logo", "background", "virtual"];
+
+export function isImageKind(value: unknown): value is ImageKind {
+  return typeof value === "string" && (IMAGE_KINDS as readonly string[]).includes(value);
+}
+
+/** Колонки таблицы brandings для картинки. Имена не из пользовательского ввода. */
+const IMAGE_COLUMNS: Record<ImageKind, { data: string; type: string }> = {
+  logo: { data: "logo", type: "logo_type" },
+  background: { data: "background", type: "background_type" },
+  virtual: { data: "virtual_background", type: "virtual_background_type" },
+};
+
+const IMAGE_MAX_BYTES: Record<ImageKind, number> = {
+  logo: LOGO_MAX_BYTES,
+  background: BACKGROUND_MAX_BYTES,
+  virtual: VIRTUAL_BACKGROUND_MAX_BYTES,
+};
 export type ImageType = "image/png" | "image/jpeg" | "image/webp" | "image/svg+xml";
 
 export interface Branding {
@@ -35,6 +58,9 @@ export interface Branding {
   logoClickUrl: string | null;
   logoType: ImageType | null;
   backgroundType: ImageType | null;
+  virtualBackgroundType: ImageType | null;
+  /** Включать фирменный виртуальный фон сотрудникам автоматически (они могут выбрать другой) */
+  virtualBackgroundDefault: boolean;
   updatedAt: Date;
 }
 
@@ -48,6 +74,8 @@ export interface JitsiBranding {
   logoImageUrl: string;
   inviteDomain: string;
   customTheme: { palette: Record<string, string> };
+  /** Виртуальные фоны: фон компании первым, за ним стандартные фоны Jitsi (company-background в chusoft-meet). */
+  virtualBackgrounds?: Array<{ src: string; tooltip: string }>;
 }
 
 const COLOR_RE = /^#[0-9a-f]{6}$/;
@@ -168,12 +196,16 @@ export function toJitsiBranding(config: AppConfig, branding: Branding): JitsiBra
     logoClickUrl: branding.logoClickUrl ?? base.logoClickUrl,
     logoImageUrl: branding.logoType ? imageUrl(config, branding, "logo") : base.logoImageUrl,
     customTheme: branding.accentColor ? { palette: accentPalette(branding.accentColor) } : base.customTheme,
+    ...(branding.virtualBackgroundType
+      ? { virtualBackgrounds: [{ src: imageUrl(config, branding, "virtual"), tooltip: VIRTUAL_BACKGROUND_TOOLTIP }] }
+      : {}),
   };
 }
 
 const SELECT = `SELECT user_id::text AS "userId", public_id AS "publicId", accent_color AS "accentColor",
   background_color AS "backgroundColor", logo_click_url AS "logoClickUrl", logo_type AS "logoType",
-  background_type AS "backgroundType", updated_at AS "updatedAt" FROM brandings`;
+  background_type AS "backgroundType", virtual_background_type AS "virtualBackgroundType",
+  virtual_background_default AS "virtualBackgroundDefault", updated_at AS "updatedAt" FROM brandings`;
 
 export async function getBranding(db: Db, userId: string): Promise<Branding | null> {
   const rows = await db.query<Branding>(`${SELECT} WHERE user_id = $1`, [userId]);
@@ -199,7 +231,7 @@ export async function saveBrandingSettings(
   db: Db,
   config: AppConfig,
   userId: string,
-  input: { accentColor?: string; backgroundColor?: string; logoClickUrl?: string },
+  input: { accentColor?: string; backgroundColor?: string; logoClickUrl?: string; virtualBackgroundDefault?: boolean },
   now = new Date(),
 ): Promise<{ ok: true } | { error: BrandingError }> {
   if (!(await canBrand(db, config, userId, now))) {
@@ -217,9 +249,9 @@ export async function saveBrandingSettings(
   }
   await ensureRow(db, userId);
   await db.query(
-    `UPDATE brandings SET accent_color = $2, background_color = $3, logo_click_url = $4, updated_at = $5
-      WHERE user_id = $1`,
-    [userId, accent, background, url, now],
+    `UPDATE brandings SET accent_color = $2, background_color = $3, logo_click_url = $4, updated_at = $5,
+       virtual_background_default = $6 WHERE user_id = $1`,
+    [userId, accent, background, url, now, input.virtualBackgroundDefault ?? true],
   );
 
   return { ok: true };
@@ -236,7 +268,7 @@ export async function saveBrandingImage(
   if (!(await canBrand(db, config, userId, now))) {
     return { error: "plan_required" };
   }
-  if (!bytes.length || bytes.length > (kind === "logo" ? LOGO_MAX_BYTES : BACKGROUND_MAX_BYTES)) {
+  if (!bytes.length || bytes.length > IMAGE_MAX_BYTES[kind]) {
     return { error: "image_size" };
   }
   const type = detectImageType(bytes, kind);
@@ -245,23 +277,25 @@ export async function saveBrandingImage(
     return { error: "image_type" };
   }
   await ensureRow(db, userId);
-  await db.query(
-    kind === "logo"
-      ? "UPDATE brandings SET logo = $2, logo_type = $3, updated_at = $4 WHERE user_id = $1"
-      : "UPDATE brandings SET background = $2, background_type = $3, updated_at = $4 WHERE user_id = $1",
-    [userId, Buffer.from(bytes), type, now],
-  );
+  const column = IMAGE_COLUMNS[kind];
+
+  await db.query(`UPDATE brandings SET ${column.data} = $2, ${column.type} = $3, updated_at = $4 WHERE user_id = $1`, [
+    userId,
+    Buffer.from(bytes),
+    type,
+    now,
+  ]);
 
   return { ok: true };
 }
 
 export async function removeBrandingImage(db: Db, userId: string, kind: ImageKind, now = new Date()): Promise<void> {
-  await db.query(
-    kind === "logo"
-      ? "UPDATE brandings SET logo = NULL, logo_type = NULL, updated_at = $2 WHERE user_id = $1"
-      : "UPDATE brandings SET background = NULL, background_type = NULL, updated_at = $2 WHERE user_id = $1",
-    [userId, now],
-  );
+  const column = IMAGE_COLUMNS[kind];
+
+  await db.query(`UPDATE brandings SET ${column.data} = NULL, ${column.type} = NULL, updated_at = $2 WHERE user_id = $1`, [
+    userId,
+    now,
+  ]);
 }
 
 export async function resetBranding(db: Db, userId: string): Promise<void> {
@@ -276,10 +310,9 @@ export async function getBrandingImage(
   if (!/^[0-9a-f]{16}$/.test(publicId)) {
     return null;
   }
+  const column = IMAGE_COLUMNS[kind];
   const rows = await db.query<{ bytes: Uint8Array | null; type: ImageType | null }>(
-    kind === "logo"
-      ? "SELECT logo AS bytes, logo_type AS type FROM brandings WHERE public_id = $1"
-      : "SELECT background AS bytes, background_type AS type FROM brandings WHERE public_id = $1",
+    `SELECT ${column.data} AS bytes, ${column.type} AS type FROM brandings WHERE public_id = $1`,
     [publicId],
   );
   const row = rows[0];
@@ -309,6 +342,16 @@ export async function effectiveBranding(db: Db, config: AppConfig, userId: strin
   const account = await getAccount(db, config, owner, now);
 
   return account.plan.features.branding && !account.viaTeam ? branding : null;
+}
+
+/**
+ * Фирменный виртуальный фон, который включается сотруднику автоматически: свой или владельца команды.
+ * Уходит в JWT (context.chusoft_background), поэтому работает в любой комнате, а не только в комнатах компании.
+ */
+export async function companyBackgroundUrl(db: Db, config: AppConfig, userId: string, now = new Date()): Promise<string | null> {
+  const branding = await effectiveBranding(db, config, userId, now);
+
+  return branding?.virtualBackgroundType && branding.virtualBackgroundDefault ? imageUrl(config, branding, "virtual") : null;
 }
 
 /**

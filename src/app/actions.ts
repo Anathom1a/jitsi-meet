@@ -11,7 +11,9 @@ import { BillingError, getAccount, setAutoRenew, startCheckout } from "@/lib/bil
 import {
   BACKGROUND_MAX_BYTES,
   type BrandingError,
+  IMAGE_KINDS,
   type ImageKind,
+  isImageKind,
   LOGO_MAX_BYTES,
   removeBrandingImage,
   resetBranding,
@@ -680,7 +682,13 @@ const BRANDING_ERRORS: Record<BrandingError, string> = {
   color: "Цвет — в формате #RRGGBB.",
   url: "Ссылка должна начинаться с https://.",
   image_type: "Подойдёт PNG, JPEG или WebP (логотип — ещё и SVG).",
-  image_size: `Логотип — до ${LOGO_MAX_BYTES / 1024} КБ, фон — до ${BACKGROUND_MAX_BYTES / 1024 / 1024} МБ.`,
+  image_size: `Логотип — до ${LOGO_MAX_BYTES / 1024} КБ, фоны — до ${BACKGROUND_MAX_BYTES / 1024 / 1024} МБ.`,
+};
+
+const IMAGE_LABELS: Record<ImageKind, string> = {
+  logo: "Логотип",
+  background: "Фон",
+  virtual: "Виртуальный фон",
 };
 
 export async function saveBrandingAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
@@ -691,19 +699,20 @@ export async function saveBrandingAction(_prev: FormState | undefined, formData:
     accentColor: String(formData.get("accentColor") ?? ""),
     backgroundColor: String(formData.get("backgroundColor") ?? ""),
     logoClickUrl: String(formData.get("logoClickUrl") ?? ""),
+    virtualBackgroundDefault: formData.get("virtualBackgroundDefault") === "on",
   });
 
   if ("error" in result) {
     return { error: BRANDING_ERRORS[result.error] };
   }
-  for (const kind of [ "logo", "background" ] as ImageKind[]) {
+  for (const kind of IMAGE_KINDS) {
     const file = formData.get(kind);
 
     if (file instanceof File && file.size > 0) {
       const saved = await saveBrandingImage(db, config, user.id, kind, new Uint8Array(await file.arrayBuffer()));
 
       if ("error" in saved) {
-        return { error: `${kind === "logo" ? "Логотип" : "Фон"}: ${BRANDING_ERRORS[saved.error]}` };
+        return { error: `${IMAGE_LABELS[kind]}: ${BRANDING_ERRORS[saved.error]}` };
       }
     }
   }
@@ -714,7 +723,8 @@ export async function saveBrandingAction(_prev: FormState | undefined, formData:
 
 export async function removeBrandingImageAction(formData: FormData): Promise<void> {
   const user = await requireUser();
-  const kind = formData.get("kind") === "background" ? "background" : "logo";
+  const value = formData.get("kind");
+  const kind: ImageKind = isImageKind(value) ? value : "logo";
 
   await removeBrandingImage(await getDb(), user.id, kind);
   redirect("/account/branding");

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   accentPalette,
   brandingForRoom,
+  companyBackgroundUrl,
   defaultBranding,
   detectImageType,
   getBranding,
@@ -158,5 +159,36 @@ describe("branding", () => {
 
     await subscribe(boss.id, "business", -10);
     expect(await brandingForRoom(db, config, "anna-room", NOW)).toEqual(defaultBranding(config));
+  });
+
+  it("company virtual background: in the room's list and switched on for employees", async () => {
+    await brand();
+    expect(await saveBrandingImage(db, config, boss.id, "virtual", SVG, NOW)).toEqual({ error: "image_type" });
+    expect(await saveBrandingImage(db, config, boss.id, "virtual", PNG, NOW)).toEqual({ ok: true });
+    await db.query("INSERT INTO personal_rooms (user_id, name) VALUES ($1, 'boss-room')", [boss.id]);
+    await db.query("INSERT INTO teams (owner_user_id, name) VALUES ($1, 'Ромашка')", [boss.id]);
+    await db.query(
+      "INSERT INTO team_members (team_id, user_id, role) SELECT id, $1::bigint, 'owner' FROM teams UNION ALL SELECT id, $2::bigint, 'member' FROM teams",
+      [boss.id, anna.id],
+    );
+    const branding = (await getBranding(db, boss.id))!;
+    const url = `https://my.chusoft.ru/api/branding/${branding.publicId}/virtual?v=${NOW.getTime()}`;
+
+    expect(branding.virtualBackgroundDefault).toBe(true);
+    expect((await brandingForRoom(db, config, "boss-room", NOW)).virtualBackgrounds).toEqual([{ src: url, tooltip: "companyBackground" }]);
+    expect(defaultBranding(config).virtualBackgrounds).toBeUndefined();
+    expect(await getBrandingImage(db, branding.publicId, "virtual")).toEqual({ bytes: PNG, type: "image/png" });
+    expect(await companyBackgroundUrl(db, config, boss.id, NOW)).toBe(url);
+    expect(await companyBackgroundUrl(db, config, anna.id, NOW)).toBe(url);
+
+    // без «включать автоматически» фон только в списке
+    await saveBrandingSettings(db, config, boss.id, { virtualBackgroundDefault: false }, NOW);
+    expect(await companyBackgroundUrl(db, config, anna.id, NOW)).toBeNull();
+    expect((await brandingForRoom(db, config, "boss-room", NOW)).virtualBackgrounds).toHaveLength(1);
+
+    await saveBrandingSettings(db, config, boss.id, { virtualBackgroundDefault: true }, NOW);
+    await removeBrandingImage(db, boss.id, "virtual", NOW);
+    expect(await companyBackgroundUrl(db, config, boss.id, NOW)).toBeNull();
+    expect((await brandingForRoom(db, config, "boss-room", NOW)).virtualBackgrounds).toBeUndefined();
   });
 });

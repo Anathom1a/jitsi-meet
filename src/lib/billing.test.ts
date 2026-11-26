@@ -326,6 +326,14 @@ describe("meeting token", () => {
     expect(await e2ee(PLANS.free)).toBe("false");
   });
 
+  it("passes the company virtual background", async () => {
+    const url = "https://my.chusoft.ru/api/branding/0123456789abcdef/virtual?v=1";
+    const token = await createMeetToken(config, { user, plan: PLANS.business, room: "planerka", companyBackground: url });
+    const { payload } = await jwtVerify(token, new TextEncoder().encode(config.jwtAppSecret));
+
+    expect((payload.context as Record<string, unknown>).chusoft_background).toEqual({ url });
+  });
+
   it("hides plan highlights for features that are off on the server", () => {
     expect(planHighlights(PLANS.business, [])).not.toContain("ИИ-конспект встречи");
     expect(planHighlights(PLANS.business, [])).toContain("Брендинг компании");

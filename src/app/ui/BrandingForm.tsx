@@ -10,6 +10,8 @@ interface Props {
   logoClickUrl: string;
   logoUrl: string;
   backgroundUrl: string | null;
+  virtualBackgroundUrl: string | null;
+  virtualBackgroundDefault: boolean;
 }
 
 /** Выбранный файл как адрес для предпросмотра; адрес освобождается при смене файла. */
@@ -32,6 +34,8 @@ export function BrandingForm(props: Props) {
   const [ logoPreview, onLogo ] = useFilePreview();
   const [ backgroundPreview, onBackground ] = useFilePreview();
   const backgroundImage = backgroundPreview ?? props.backgroundUrl;
+  const [ virtualPreview, onVirtual ] = useFilePreview();
+  const virtualImage = virtualPreview ?? props.virtualBackgroundUrl;
 
   return (
     <div className="grid-2">
@@ -58,6 +62,14 @@ export function BrandingForm(props: Props) {
           <input id="b-background" name="background" type="file" accept="image/png,image/jpeg,image/webp"
             onChange={onBackground} />
         </div>
+        <div className="field">
+          <label htmlFor="b-virtual">Виртуальный фон камеры (PNG, JPEG или WebP, 1920×1080, до 2 МБ)</label>
+          <input id="b-virtual" name="virtual" type="file" accept="image/png,image/jpeg,image/webp" onChange={onVirtual} />
+        </div>
+        <label className="row" style={{ gap: 8, marginBottom: 16 }}>
+          <input name="virtualBackgroundDefault" type="checkbox" defaultChecked={props.virtualBackgroundDefault} />
+          Включать виртуальный фон сотрудникам автоматически
+        </label>
         <div className="field">
           <label htmlFor="b-url">Куда ведёт клик по логотипу</label>
           <input id="b-url" name="logoClickUrl" type="text" maxLength={300} defaultValue={props.logoClickUrl}
@@ -105,6 +117,17 @@ export function BrandingForm(props: Props) {
         <p className="muted" style={{ marginBottom: 0 }}>
           Логотип — в углу встречи, фон — на экране входа и вокруг видео, цвет — у кнопок.
         </p>
+        {virtualImage ? (
+          <>
+            <h3>Виртуальный фон</h3>
+            {/* eslint-disable-next-line @next/next/no-img-element -- предпросмотр загруженного файла */}
+            <img src={virtualImage} alt="Виртуальный фон" style={{ width: "100%", borderRadius: 12, aspectRatio: "16 / 9", objectFit: "cover" }} />
+            <p className="muted" style={{ marginBottom: 0 }}>
+              Фон стоит первым в списке фонов во встречах компании. У вас и сотрудников команды он включается сам, если
+              отмечено «автоматически»; каждый может выбрать другой фон или выключить его.
+            </p>
+          </>
+        ) : null}
       </section>
     </div>
   );
