@@ -31,8 +31,8 @@ export interface CreatePaymentRequest {
   save_payment_method?: boolean;
   /** Автосписание с сохранённого способа оплаты. */
   payment_method_id?: string;
-  /** Чек по 54-ФЗ. */
-  receipt: { customer: { email: string }; items: YooReceiptItem[] };
+  /** Чек по 54-ФЗ. Для билетов организатор может отключить: чеки он формирует сам. */
+  receipt?: { customer: { email: string }; items: YooReceiptItem[] };
   metadata: Record<string, string>;
 }
 

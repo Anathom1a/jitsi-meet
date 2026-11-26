@@ -57,6 +57,11 @@ export interface AppConfig {
   serverFeatures: ServerFeature[];
   /** Секрет, с которым сервер записи (Jibri, chusoft/recorder) сообщает о готовой записи. */
   recordingsSecret: string;
+  /**
+   * Ключ шифрования секретов пользователей в базе (ключи ЮKassa организаторов, токены CRM): 32 байта в hex или base64.
+   * Без него функции, которым нужны такие секреты, недоступны.
+   */
+  dataEncryptionKey: string;
   /** S3-совместимое хранилище записей в РФ (Yandex Object Storage, Selectel). */
   s3: S3Config;
   /** Распознавание речи: OpenAI-совместимый POST {url}/audio/transcriptions (faster-whisper, speaches и т. п.). */
@@ -116,6 +121,7 @@ export function getConfig(): AppConfig {
     meetEventsSecret: env.MEET_EVENTS_SECRET ?? "",
     serverFeatures: parseServerFeatures(env.MEET_SERVER_FEATURES),
     recordingsSecret: env.RECORDINGS_SECRET ?? "",
+    dataEncryptionKey: env.DATA_ENCRYPTION_KEY ?? "",
     s3: {
       endpoint: (env.S3_ENDPOINT || "https://storage.yandexcloud.net").replace(/\/$/, ""),
       region: env.S3_REGION || "ru-central1",

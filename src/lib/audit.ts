@@ -30,6 +30,8 @@ export const AUDIT_ACTIONS = {
   "subscription.auto_renew": "Изменено автопродление",
   "webinar.created": "Создан вебинар",
   "webinar.deleted": "Удалён вебинар",
+  "tickets.shop_saved": "Подключён магазин ЮKassa для билетов",
+  "tickets.shop_removed": "Отключён магазин ЮKassa для билетов",
 } as const;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;

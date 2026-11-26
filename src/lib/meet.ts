@@ -52,8 +52,8 @@ export async function createMeetToken(
     ttlSec?: number;
     /** Настройки постоянной комнаты владельца: применяет Prosody (mod_chusoft_plan_limits). */
     personalRoom?: { lobby: boolean; password: string | null };
-    /** Роль в вебинаре: пускает в основную комнату vebinar-* (mod_chusoft_webinar). */
-    webinarRole?: "host" | "speaker";
+    /** Роль в вебинаре: host и speaker пускают в основную комнату vebinar-*, viewer — билет платного вебинара (mod_chusoft_webinar). */
+    webinarRole?: "host" | "speaker" | "viewer";
     /** Фирменный виртуальный фон компании: включается сам (react/features/company-background в chusoft-meet). */
     companyBackground?: string | null;
   },

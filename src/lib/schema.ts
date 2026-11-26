@@ -379,4 +379,43 @@ export const MIGRATIONS: string[] = [
   CREATE UNIQUE INDEX bookings_slot_idx ON bookings (user_id, starts_at) WHERE canceled_at IS NULL;
   CREATE INDEX bookings_reminder_idx ON bookings (starts_at) WHERE reminder_sent_at IS NULL AND canceled_at IS NULL;
   `,
+  `
+  -- Регистрация на вебинары и платные билеты. Деньги идут в магазин ЮKassa организатора (ticket_shops),
+  -- ключ магазина хранится зашифрованным (DATA_ENCRYPTION_KEY).
+  ALTER TABLE webinars ADD COLUMN price_rub INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE webinars ADD COLUMN ticket_limit INTEGER;
+  ALTER TABLE webinars ADD COLUMN registration_open BOOLEAN NOT NULL DEFAULT TRUE;
+
+  CREATE TABLE ticket_shops (
+    user_id BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    public_id TEXT NOT NULL UNIQUE,
+    shop_id TEXT NOT NULL,
+    secret_key_sealed TEXT NOT NULL,
+    send_receipt BOOLEAN NOT NULL DEFAULT TRUE,
+    vat_code INTEGER NOT NULL DEFAULT 1,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+
+  -- status: pending (ждёт оплаты), active (зарегистрирован / оплачен), canceled.
+  CREATE TABLE webinar_tickets (
+    id BIGSERIAL PRIMARY KEY,
+    public_id TEXT NOT NULL UNIQUE,
+    webinar_id BIGINT NOT NULL REFERENCES webinars(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    status TEXT NOT NULL,
+    amount_rub INTEGER NOT NULL DEFAULT 0,
+    payment_id TEXT UNIQUE,
+    access_token_hash TEXT NOT NULL UNIQUE,
+    join_count INTEGER NOT NULL DEFAULT 0,
+    first_joined_at TIMESTAMPTZ,
+    last_joined_at TIMESTAMPTZ,
+    reminder_day_sent_at TIMESTAMPTZ,
+    reminder_hour_sent_at TIMESTAMPTZ,
+    paid_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE UNIQUE INDEX webinar_tickets_email_idx ON webinar_tickets (webinar_id, email) WHERE status <> 'canceled';
+  CREATE INDEX webinar_tickets_webinar_idx ON webinar_tickets (webinar_id, created_at);
+  `,
 ];

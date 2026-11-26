@@ -16,6 +16,9 @@ import { normalizeEmail, type User } from "./users";
  * Серверная часть — mod_chusoft_webinar в chusoft-meet (chusoft/deploy/README.md, «Режим вебинара»).
  */
 export const WEBINAR_PREFIX = "vebinar-";
+/** Платный вебинар: зрителей пускают только с билетом (mod_chusoft_webinar, chusoft_paid_webinar_prefix). */
+export const PAID_WEBINAR_PREFIX = "vebinar-p";
+export const MAX_TICKET_PRICE_RUB = 100_000;
 /** Спикеров, кроме ведущего: основная комната — для выступающих. */
 export const MAX_SPEAKERS = 10;
 /** Вебинаров у одного владельца (защита от злоупотреблений). */
@@ -30,16 +33,26 @@ export interface Webinar {
   startsAt: Date | null;
   speakers: string[];
   createdAt: Date;
+  /** Цена билета, рублей; 0 — бесплатный вебинар */
+  priceRub: number;
+  /** Сколько билетов можно продать или регистраций принять; null — без ограничения */
+  ticketLimit: number | null;
+  registrationOpen: boolean;
 }
 
-export type WebinarError = "plan_required" | "title" | "starts_at" | "speakers" | "limit" | "not_found";
+export type WebinarError = "plan_required" | "title" | "starts_at" | "speakers" | "limit" | "not_found" | "price";
 
 export type WebinarRole = "host" | "speaker" | "speaker_unverified" | "viewer";
 
-const ROOM_RE = /^vebinar-[0-9a-f]{12}$/;
+const ROOM_RE = /^vebinar-(?:[0-9a-f]{12}|p[0-9a-f]{11})$/;
 
 export function isWebinarRoom(room: string): boolean {
   return room.startsWith(WEBINAR_PREFIX);
+}
+
+/** Платный вебинар узнаётся по имени комнаты: так его видит и Prosody без запроса к кабинету. */
+export function isPaidWebinarRoom(room: string): boolean {
+  return room.startsWith(PAID_WEBINAR_PREFIX);
 }
 
 /** Ссылка для зрителей: клиент Jitsi сразу просится в зрители. */
@@ -71,10 +84,14 @@ interface WebinarRow {
   title: string;
   startsAt: Date | null;
   createdAt: Date;
+  priceRub: number;
+  ticketLimit: number | null;
+  registrationOpen: boolean;
 }
 
 const SELECT = `SELECT w.id::text AS id, w.owner_user_id::text AS "ownerUserId", u.name AS "ownerName", w.room, w.title,
-  w.starts_at AS "startsAt", w.created_at AS "createdAt" FROM webinars w JOIN users u ON u.id = w.owner_user_id`;
+  w.starts_at AS "startsAt", w.created_at AS "createdAt", w.price_rub AS "priceRub", w.ticket_limit AS "ticketLimit",
+  w.registration_open AS "registrationOpen" FROM webinars w JOIN users u ON u.id = w.owner_user_id`;
 
 async function withSpeakers(db: Db, rows: WebinarRow[]): Promise<Webinar[]> {
   if (!rows.length) {
@@ -145,7 +162,7 @@ export async function createWebinar(
   config: AppConfig,
   mailer: Mailer | undefined,
   owner: User,
-  input: { title: string; startsAt?: string; speakers?: string },
+  input: { title: string; startsAt?: string; speakers?: string; paid?: boolean; priceRub?: string; ticketLimit?: string },
   now = new Date(),
 ): Promise<{ webinar: Webinar } | { error: WebinarError }> {
   const account = await getAccount(db, config, owner.id, now);
@@ -171,6 +188,15 @@ export async function createWebinar(
   if ("error" in speakers) {
     return speakers;
   }
+  const priceRub = input.paid ? Number(input.priceRub) : 0;
+  const ticketLimit = input.ticketLimit?.trim() ? Number(input.ticketLimit) : null;
+
+  if (input.paid && (!Number.isInteger(priceRub) || priceRub < 1 || priceRub > MAX_TICKET_PRICE_RUB)) {
+    return { error: "price" };
+  }
+  if (ticketLimit !== null && (!Number.isInteger(ticketLimit) || ticketLimit < 1 || ticketLimit > 100_000)) {
+    return { error: "price" };
+  }
   const [ { count } ] = await db.query<{ count: string }>(
     "SELECT count(*)::text AS count FROM webinars WHERE owner_user_id = $1",
     [owner.id],
@@ -179,10 +205,13 @@ export async function createWebinar(
   if (Number(count) >= MAX_WEBINARS) {
     return { error: "limit" };
   }
-  const room = `${WEBINAR_PREFIX}${randomBytes(6).toString("hex")}`;
+  const room = input.paid
+    ? `${PAID_WEBINAR_PREFIX}${randomBytes(6).toString("hex").slice(0, 11)}`
+    : `${WEBINAR_PREFIX}${randomBytes(6).toString("hex")}`;
   const [ { id } ] = await db.query<{ id: string }>(
-    "INSERT INTO webinars (owner_user_id, room, title, starts_at, created_at) VALUES ($1, $2, $3, $4, $5) RETURNING id::text AS id",
-    [owner.id, room, title, startsAt, now],
+    `INSERT INTO webinars (owner_user_id, room, title, starts_at, created_at, price_rub, ticket_limit)
+     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id::text AS id`,
+    [owner.id, room, title, startsAt, now, priceRub, ticketLimit],
   );
 
   for (const email of speakers.emails) {

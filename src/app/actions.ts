@@ -47,6 +47,14 @@ import { requestEmailChange } from "@/lib/emailChange";
 import { sendVerificationEmail } from "@/lib/emailVerification";
 import { checkLoginAllowed, formatRetryAfter, recordLoginAttempt } from "@/lib/loginThrottle";
 import { getMailer, tryGetMailer } from "@/lib/mailer";
+import { shopGatewayFactory } from "@/lib/ticketGateway";
+import {
+  registerForWebinar,
+  removeTicketShop,
+  resendTicketLink,
+  saveTicketShop,
+  setRegistrationOpen,
+} from "@/lib/tickets";
 import { changePassword } from "@/lib/passwordChange";
 import { generateRoomName, sanitizeRoomName } from "@/lib/meet";
 import { requestPasswordReset, resetPassword } from "@/lib/passwordReset";
@@ -73,6 +81,7 @@ import {
   addSpeaker,
   createWebinar,
   deleteWebinar,
+  getWebinarByRoom,
   MAX_SPEAKERS,
   MAX_WEBINARS,
   removeSpeaker,
@@ -687,6 +696,10 @@ export async function completeMockPayment(formData: FormData): Promise<void> {
   const payment = gateway.complete(id, formData.get("result") === "success");
   const rowId = payment.metadata?.payment_row_id ?? "";
 
+  if (payment.metadata?.kind === "ticket") {
+    redirect(`/w/return/${encodeURIComponent(payment.metadata.ticket_id ?? "")}`);
+  }
+
   redirect(`/account/return?payment=${encodeURIComponent(rowId)}`);
 }
 
@@ -697,6 +710,7 @@ const WEBINAR_ERRORS: Record<WebinarError, string> = {
   speakers: `Проверьте email спикеров: не больше ${MAX_SPEAKERS} адресов через запятую.`,
   limit: `Не больше ${MAX_WEBINARS} вебинаров. Удалите прошедшие.`,
   not_found: "Вебинар не найден.",
+  price: "Цена билета — от 1 до 100 000 ₽, число мест — целое число.",
 };
 
 export async function createWebinarAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
@@ -705,6 +719,9 @@ export async function createWebinarAction(_prev: FormState | undefined, formData
     title: String(formData.get("title") ?? ""),
     startsAt: String(formData.get("startsAt") ?? ""),
     speakers: String(formData.get("speakers") ?? ""),
+    paid: formData.get("paid") === "on",
+    priceRub: String(formData.get("priceRub") ?? ""),
+    ticketLimit: String(formData.get("ticketLimit") ?? ""),
   });
 
   if ("error" in result) {
@@ -945,4 +962,78 @@ export async function cancelBookingByClientAction(formData: FormData): Promise<v
 
   await cancelBookingByClient(await getDb(), getConfig(), tryGetMailer(), token);
   redirect(`/book/cancel/${encodeURIComponent(token)}?done=1`);
+}
+
+export async function saveTicketShopAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const result = await saveTicketShop(
+    await getDb(),
+    getConfig(),
+    user.id,
+    {
+      shopId: String(formData.get("shopId") ?? ""),
+      secretKey: String(formData.get("secretKey") ?? ""),
+      sendReceipt: formData.get("sendReceipt") === "on",
+      vatCode: String(formData.get("vatCode") ?? "1"),
+    },
+    shopGatewayFactory(),
+  );
+
+  if (!result.ok) {
+    return result.field ? { fieldErrors: { [result.field]: [result.error] } } : { error: result.error };
+  }
+  await audit(user.id, "tickets.shop_saved");
+  revalidatePath("/account/webinars");
+
+  return { done: "Магазин ЮKassa подключён. Деньги за билеты будут приходить в него." };
+}
+
+export async function removeTicketShopAction(): Promise<void> {
+  const user = await requireUser();
+
+  await removeTicketShop(await getDb(), user.id);
+  await audit(user.id, "tickets.shop_removed");
+  redirect("/account/webinars");
+}
+
+export async function setRegistrationOpenAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const room = String(formData.get("room") ?? "");
+
+  await setRegistrationOpen(await getDb(), user.id, room, formData.get("open") === "true");
+  redirect(`/webinar/${encodeURIComponent(room)}`);
+}
+
+export interface RegisterFormState extends FormState {
+  registered?: boolean;
+}
+
+/** Публичная регистрация на вебинар (без входа в кабинет). Платный — переход на оплату ЮKassa. */
+export async function registerWebinarAction(_prev: RegisterFormState | undefined, formData: FormData): Promise<RegisterFormState> {
+  if (String(formData.get("website") ?? "")) {
+    return { error: "Не удалось зарегистрироваться." };
+  }
+  const db = await getDb();
+  const webinar = await getWebinarByRoom(db, String(formData.get("room") ?? ""));
+
+  if (!webinar) {
+    return { error: "Вебинар не найден." };
+  }
+  const input = { name: String(formData.get("name") ?? ""), email: String(formData.get("email") ?? "") };
+
+  if (formData.get("resend") === "1") {
+    await resendTicketLink(db, getConfig(), tryGetMailer(), webinar, input.email);
+
+    return { done: "Если этот email зарегистрирован, мы отправили на него новую ссылку для входа." };
+  }
+  const result = await registerForWebinar(db, getConfig(), tryGetMailer(), webinar, input, shopGatewayFactory());
+
+  if (!result.ok) {
+    return result.field ? { fieldErrors: { [result.field]: [result.error] } } : { error: result.error };
+  }
+  if (result.kind === "payment") {
+    redirect(result.confirmationUrl);
+  }
+
+  return { registered: true, done: result.ticket.email };
 }

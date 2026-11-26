@@ -44,6 +44,7 @@ const config: AppConfig = {
   meetEventsSecret: "",
   serverFeatures: [],
   recordingsSecret: "",
+  dataEncryptionKey: "",
   s3: { endpoint: "https://storage.yandexcloud.net", region: "ru-central1", bucket: "", accessKeyId: "", secretAccessKey: "" },
   transcribe: { url: "", apiKey: "", model: "whisper-1" },
   summarize: { url: "", apiKey: "", model: "" },
@@ -153,8 +154,8 @@ describe("checkout and webhook", () => {
 
     expect(request.amount).toEqual({ value: "490.00", currency: "RUB" });
     expect(request.save_payment_method).toBe(true);
-    expect(request.receipt.customer.email).toBe("ivan@example.ru");
-    expect(request.receipt.items[0].vat_code).toBe(1);
+    expect(request.receipt?.customer.email).toBe("ivan@example.ru");
+    expect(request.receipt?.items[0].vat_code).toBe(1);
   });
 
   it("is idempotent: a repeated notification does not extend the period twice", async () => {
