@@ -34,3 +34,34 @@ config.visitors = {
         video: false
     }
 };
+
+// Запись, трансляции и субтитры. Сами функции ВЫКЛЮЧЕНЫ: их включают ENABLE_RECORDING / ENABLE_LIVESTREAMING /
+// ENABLE_TRANSCRIPTIONS в .env и MEET_SERVER_FEATURES в кабинете, когда подняты серверы Jibri и Jigasi + Vosk
+// (README «Запись, трансляции, субтитры и ИИ-конспект»). Здесь только настройки на случай включения.
+
+// Участники видят предупреждение о записи и соглашаются с ней (п. 5.3.5 оферты).
+config.recordings = Object.assign(config.recordings || {}, {
+    requireConsent: true,
+    consentLearnMoreLink: 'https://chusoft.ru/dokumenty/politika'
+});
+
+// Трансляции в VK Видео и RuTube: Jibri принимает полный адрес rtmp(s)://сервер/приложение/ключ
+// (адрес не на YouTube передаётся как есть). Включённость задаёт ENABLE_LIVESTREAMING, её не трогаем.
+if (config.liveStreaming) {
+    Object.assign(config.liveStreaming, {
+        validatorRegExpString: '^rtmps?://\\S+$',
+        helpLink: 'https://chusoft.ru/meet/help/translyacii',
+        termsLink: 'https://chusoft.ru/dokumenty/oferta',
+        dataPrivacyLink: 'https://chusoft.ru/dokumenty/politika'
+    });
+}
+
+// Живые субтитры на русском (Vosk). Включённость задаёт ENABLE_TRANSCRIPTIONS, её не трогаем.
+if (config.transcription) {
+    Object.assign(config.transcription, {
+        preferredLanguage: 'ru-RU',
+        useAppLanguage: false,
+        translationLanguages: [],
+        translationLanguagesHead: []
+    });
+}

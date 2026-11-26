@@ -13,6 +13,7 @@
 | `prosody-plugins-custom/mod_chusoft_events.lua` | `${CONFIG}/prosody/prosody-plugins-custom/` |
 | `prosody-plugins-custom/mod_chusoft_webinar.lua` | `${CONFIG}/prosody/prosody-plugins-custom/` |
 | `web/assetlinks.json` | раздавать по `https://meet.chusoft.ru/.well-known/assetlinks.json` (ссылки открываются в Android-приложении, `chusoft/docs/rustore.md`) |
+| `../recorder/finalize.sh`, `../recorder/env.example` | сервер записи Jibri (раздел «Запись, трансляции, субтитры и ИИ-конспект») |
 | `../autoscaler/` | отдельный контейнер рядом с docker-jitsi-meet (раздел «Автомасштабирование») |
 
 `${CONFIG}` — каталог конфигурации docker-jitsi-meet (по умолчанию `~/.jitsi-meet-cfg`).
@@ -156,6 +157,69 @@ Jitsi запрашивает `?conferenceFqn=<комната>` и получае
 - запустить с `DRY_RUN=1`;
 - с `MIN_BRIDGES=1` убедиться, что машина создаётся, мост появляется в логах Jicofo и встреча идёт через него;
 - вернуть `MIN_BRIDGES=0` и дождаться, пока мост разгрузится и удалится.
+
+## Запись, трансляции, субтитры и ИИ-конспект
+
+Эти функции сильно нагружают серверы, поэтому **по умолчанию выключены** в двух местах:
+
+- на сервере Jitsi: `ENABLE_RECORDING=0`, `ENABLE_LIVESTREAMING=0`, `ENABLE_TRANSCRIPTIONS=0` в `.env`;
+- в кабинете: `MEET_SERVER_FEATURES` пуст. Тогда функций нет в JWT (кнопки скрыты и при включённом сервере),
+  нет в описании тарифов, а кабинет не принимает записи.
+
+Включать по одной, когда поднят сервер для неё. Кому из тарифов что доступно: запись и субтитры — «Про» и
+«Бизнес», трансляции и ИИ-конспект — «Бизнес» (`src/lib/plans.ts` в chusoft-billing).
+
+| Функция | Сервер | Jitsi `.env` | `MEET_SERVER_FEATURES` |
+|---|---|---|---|
+| Запись | Jibri: 4 vCPU и 8 ГБ на одну запись одновременно, S3 в РФ | `ENABLE_RECORDING=1` | `recording` |
+| Трансляции в VK Видео и RuTube | тот же Jibri (одна запись или трансляция на экземпляр) | `ENABLE_RECORDING=1`, `ENABLE_LIVESTREAMING=1` | `livestreaming` |
+| Живые субтитры | Jigasi-транскрибер + Vosk с русской моделью, 4 vCPU и 8 ГБ | `ENABLE_TRANSCRIPTIONS=1` | `transcription` |
+| ИИ-конспект | распознавание (Whisper на GPU) и языковая модель, обе с API, совместимым с OpenAI | — | `recording,summary` |
+
+**Запись.**
+
+1. Отдельная машина с docker-jitsi-meet `jibri.yml` (модуль ядра `snd-aloop`, `shm_size: 2gb`), подключённая к
+   Prosody основного сервера. Каждый экземпляр Jibri записывает одну встречу, для параллельных записей нужно
+   несколько экземпляров.
+2. Закрытый бакет в Yandex Object Storage или Selectel и сервисный аккаунт с правом записи в него. Те же
+   `S3_*` нужны кабинету, чтобы выдавать ссылки на скачивание и удалять записи по сроку.
+3. `chusoft/recorder/finalize.sh` смонтировать в контейнер jibri, переменные из `chusoft/recorder/env.example`
+   добавить в `.env` и в `environment:` сервиса `jibri` в `jibri.yml`. Скрипт выделяет звуковую дорожку для
+   конспекта, загружает файлы в S3 (curl с подписью SigV4), сообщает кабинету `POST /api/meet/recordings` и
+   удаляет локальные файлы. Если что-то не получилось, файлы остаются в `JIBRI_RECORDING_DIR`, а скрипт можно
+   запустить вручную: `finalize.sh <каталог записи>`.
+4. В кабинете: `RECORDINGS_SECRET`, `S3_*`, cron `POST /api/cron/recordings` раз в 5 минут, затем
+   `MEET_SERVER_FEATURES=recording`. Адрес `/api/meet/recordings` в nginx кабинета открыть только для сервера
+   записи.
+5. Запись получает владелец комнаты: постоянная комната, вебинар, встраивание, разовая комната из кабинета или
+   запланированная встреча. Хранится 30 дней на «Про» и 90 на «Бизнесе». Если владельца найти не удалось,
+   запись никому не показывается и удаляется через 7 дней. Перед записью участники видят запрос согласия
+   (`config.recordings.requireConsent` в `web/custom-config.js`).
+
+**Трансляции.** В окне встречи организатор вставляет адрес сервера и ключ из настроек эфира VK Видео или RuTube
+одной строкой: `rtmp://сервер/приложение/ключ`. Jibri передаёт адрес, который не относится к YouTube, как есть.
+Проверку адреса и русские подсказки задают `web/custom-config.js` и `lang/main-ru.json`. Вход через Google для
+YouTube не настроен.
+
+**Живые субтитры.** Сервисы `jigasi` в режиме транскрибера (`transcriber.yml` docker-jitsi-meet) и Vosk:
+
+```yaml
+  vosk:
+    image: alphacep/kaldi-ru:latest
+    restart: unless-stopped
+    networks: [meet.jitsi]
+```
+
+В `.env` уже прописаны `JIGASI_TRANSCRIBER_CUSTOM_SERVICE` (Vosk), `JIGASI_TRANSCRIBER_VOSK_URL` и русский язык
+по умолчанию. Расшифровки субтитров не сохраняются (`JIGASI_TRANSCRIBER_ENABLE_SAVING=0`). Имена переменных
+сверены с master docker-jitsi-meet (ноябрь 2026). Как образ Jigasi выбирает движок, нужно проверить на
+staging: в логах транскрибера должен быть `VoskTranscriptionService`.
+
+**ИИ-конспект.** Строит кабинет по звуковой дорожке записи: распознаёт её через `TRANSCRIBE_API_URL`
+(faster-whisper или speaches на своём сервере с GPU), а конспект пишет модель из `SUMMARY_API_URL` (например,
+YandexGPT через совместимый с OpenAI API). Выбирайте сервисы с серверами в РФ: расшифровка содержит
+персональные данные участников. Конспект с разделами «Кратко», «Обсудили», «Решения» и «Задачи» приходит
+организатору письмом и виден в кабинете, в разделе «Записи встреч».
 
 ## Проверка модулей Prosody
 
