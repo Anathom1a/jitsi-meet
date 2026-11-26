@@ -5,6 +5,7 @@ import * as z from "zod";
 import { getAccount } from "./billing";
 import { roomOwner } from "./branding";
 import type { AppConfig } from "./config";
+import { notifyCrmAboutRecording } from "./crm";
 import type { Db } from "./db";
 import type { Mailer } from "./mailer";
 import { formatDate, renderMail, sendSafely } from "./notifications";
@@ -151,6 +152,9 @@ export async function registerRecording(
       ),
     );
   }
+
+  // Встреча создана из карточки CRM — ссылка на запись уходит и туда.
+  await notifyCrmAboutRecording(db, config, room, { kind: "recording" });
 
   return { id: publicId, owner, created: true };
 }

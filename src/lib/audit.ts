@@ -32,6 +32,8 @@ export const AUDIT_ACTIONS = {
   "webinar.deleted": "Удалён вебинар",
   "tickets.shop_saved": "Подключён магазин ЮKassa для билетов",
   "tickets.shop_removed": "Отключён магазин ЮKassa для билетов",
+  "crm.connected": "Подключена CRM",
+  "crm.disconnected": "Отключена CRM",
 } as const;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;

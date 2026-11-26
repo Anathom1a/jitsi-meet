@@ -31,6 +31,16 @@ import {
   saveBrandingSettings,
 } from "@/lib/branding";
 import { getConfig } from "@/lib/config";
+import {
+  connectAmoCrm,
+  connectBitrix24,
+  CRM_NAMES,
+  type CrmError,
+  createCrmMeeting,
+  disconnectCrm,
+  getCrmConnection,
+  parseCrmEntity,
+} from "@/lib/crm";
 import { getDb } from "@/lib/db";
 import { deleteRecording } from "@/lib/recordings";
 import {
@@ -1059,4 +1069,61 @@ export async function disconnectMessengerAction(formData: FormData): Promise<voi
 
   await unlinkMessenger(await getDb(), platform, user.id);
   redirect("/account?notice=messenger-unlinked");
+}
+
+const CRM_ERRORS: Record<CrmError, string> = {
+  plan_required: "Интеграции с CRM доступны на тарифах «Про» и «Бизнес».",
+  encryption: "Интеграции пока не настроены на сервере.",
+  url: "Проверьте адрес: вебхук Битрикс24 вида https://портал.bitrix24.ru/rest/1/код/ или поддомен amoCRM.",
+  token: "CRM не приняла ключ. Проверьте вебхук или токен.",
+  unreachable: "Не удалось связаться с CRM, попробуйте позже.",
+  scope: "У вебхука нет прав «CRM». Добавьте их в настройках вебхука.",
+};
+
+export async function connectCrmAction(_prev: FormState | undefined, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const db = await getDb();
+  const kind = formData.get("kind") === "amocrm" ? "amocrm" : "bitrix24";
+  const result = kind === "bitrix24"
+    ? await connectBitrix24(db, getConfig(), user.id, String(formData.get("webhook") ?? ""))
+    : await connectAmoCrm(db, getConfig(), user.id, {
+        account: String(formData.get("account") ?? ""),
+        token: String(formData.get("token") ?? ""),
+      });
+
+  if (!result.ok) {
+    return { error: CRM_ERRORS[result.error] };
+  }
+  await audit(user.id, "crm.connected", CRM_NAMES[kind]);
+  revalidatePath("/account/integrations");
+
+  return { done: `${CRM_NAMES[kind]} подключён.` };
+}
+
+export async function disconnectCrmAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const kind = formData.get("kind") === "amocrm" ? "amocrm" : "bitrix24";
+
+  await disconnectCrm(await getDb(), user.id, kind);
+  await audit(user.id, "crm.disconnected", CRM_NAMES[kind]);
+  redirect("/account/integrations");
+}
+
+/** Встреча из карточки CRM (страница /crm/create). */
+export async function createCrmMeetingAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const db = await getDb();
+  const connection = await getCrmConnection(db, String(formData.get("c") ?? ""));
+
+  if (!connection || connection.userId !== user.id) {
+    redirect("/account/integrations");
+  }
+  const entity = parseCrmEntity(connection.kind, String(formData.get("type") ?? ""), String(formData.get("id") ?? ""));
+
+  if (!entity) {
+    redirect("/account/integrations");
+  }
+  const result = await createCrmMeeting(db, getConfig(), user.id, connection, entity);
+
+  redirect(`/crm/create?done=${result.room}&commented=${result.commented ? 1 : 0}`);
 }

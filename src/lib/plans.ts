@@ -34,6 +34,8 @@ export interface PlanFeatures {
   e2ee: boolean;
   /** Онлайн-запись клиентов: публичная страница со свободными окнами (my.chusoft.ru/book/<адрес>) */
   booking: boolean;
+  /** Интеграции с Битрикс24 и amoCRM: встреча из карточки, запись и конспект в карточке */
+  crm: boolean;
 }
 
 /** Пункт описания тарифа; с requires — показывается, только когда функция включена на сервере. */
@@ -72,6 +74,7 @@ export const PLANS: Record<PlanId, Plan> = {
       branding: false,
       e2ee: false,
       booking: false,
+      crm: false,
     },
     recordingDays: 0,
     highlights: ["До 10 участников", "Встреча до 40 минут", "Демонстрация экрана и чат"],
@@ -93,6 +96,7 @@ export const PLANS: Record<PlanId, Plan> = {
       branding: false,
       e2ee: false,
       booking: true,
+      crm: true,
     },
     recordingDays: 30,
     highlights: [
@@ -102,6 +106,7 @@ export const PLANS: Record<PlanId, Plan> = {
       "Шумоподавление Pro",
       "Постоянная комната",
       "Онлайн-запись клиентов",
+      "Интеграция с Битрикс24 и amoCRM",
       { text: "Запись встреч, хранение 30 дней", requires: "recording" },
       { text: "Живые субтитры", requires: "transcription" },
     ],
@@ -123,6 +128,7 @@ export const PLANS: Record<PlanId, Plan> = {
       branding: true,
       e2ee: true,
       booking: true,
+      crm: true,
     },
     recordingDays: 90,
     highlights: [
@@ -132,6 +138,7 @@ export const PLANS: Record<PlanId, Plan> = {
       "Шумоподавление Pro",
       "Постоянная комната",
       "Онлайн-запись клиентов",
+      "Интеграция с Битрикс24 и amoCRM",
       "Встраивание на сайт",
       "Вебинары со зрителями",
       "Брендинг компании",

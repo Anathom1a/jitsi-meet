@@ -439,4 +439,27 @@ export const MIGRATIONS: string[] = [
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
   );
   `,
+  `
+  -- Интеграции с CRM (Битрикс24, amoCRM): секрет (вебхук или токен) зашифрован DATA_ENCRYPTION_KEY.
+  CREATE TABLE crm_connections (
+    public_id TEXT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    host TEXT NOT NULL,
+    secret_sealed TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (user_id, kind)
+  );
+
+  -- Встречи, созданные из карточки CRM: туда же уходят запись и ИИ-конспект.
+  CREATE TABLE crm_meetings (
+    id BIGSERIAL PRIMARY KEY,
+    room TEXT NOT NULL,
+    connection_id TEXT NOT NULL REFERENCES crm_connections(public_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    entity_type TEXT NOT NULL,
+    entity_id TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX crm_meetings_room_idx ON crm_meetings (room);
+  `,
 ];

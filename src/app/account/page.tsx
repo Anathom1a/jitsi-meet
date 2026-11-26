@@ -313,6 +313,16 @@ export default async function AccountPage({
         </section>
       ))}
 
+      <section className="card row" style={{ marginBottom: 20, justifyContent: "space-between" }}>
+        <span>
+          <b>Битрикс24 и amoCRM</b>
+          <span className="muted"> — кнопка «Создать видеовстречу» в карточке сделки, запись и конспект в карточке.</span>
+        </span>
+        <a href="/account/integrations" className="btn btn-secondary">
+          {account.plan.features.crm ? "Подключить" : "Подробнее"}
+        </a>
+      </section>
+
       <section className="card row" style={{ marginBottom: 32, justifyContent: "space-between" }}>
         <span>
           <b>Встраивание на сайт</b>

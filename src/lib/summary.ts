@@ -1,4 +1,5 @@
 import type { AppConfig } from "./config";
+import { notifyCrmAboutRecording } from "./crm";
 import type { Db } from "./db";
 import type { Mailer } from "./mailer";
 import { renderMail, sendSafely } from "./notifications";
@@ -172,6 +173,8 @@ export async function processNextSummary(
         ),
       );
     }
+
+    await notifyCrmAboutRecording(db, config, job.room, { kind: "summary", summary }, fetchImpl);
 
     return { id: job.public_id, status: "done" };
   } catch (error) {
