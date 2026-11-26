@@ -20,10 +20,12 @@ import { getCurrentConference } from '../../../base/conference/functions';
 import { hideSheet, openDialog } from '../../../base/dialog/actions';
 import BottomSheet from '../../../base/dialog/components/native/BottomSheet';
 import Icon from '../../../base/icons/components/Icon';
-import { IconCheck, IconRaiseHand, IconVideoOff } from '../../../base/icons/svg';
+import { IconCheck, IconRaiseHand, IconSecurityOff, IconSecurityOn, IconVideoOff } from '../../../base/icons/svg';
 import { raiseHand } from '../../../base/participants/actions';
 import { getRaiseHandsQueue, isLocalParticipantModerator } from '../../../base/participants/functions';
 import { LOWER_HAND_MESSAGE } from '../../../base/tracks/constants';
+import { setRoomLocked } from '../../../room-guard/actions';
+import { isRoomLocked } from '../../../room-guard/functions';
 import MuteEveryonesVideoDialog
     from '../../../video-menu/components/native/MuteEveryonesVideoDialog';
 
@@ -44,6 +46,11 @@ export const ContextMenuMore = () => {
         dispatch(hideSheet());
     }, [ dispatch ]);
     const { t } = useTranslation();
+    const roomLocked = useSelector(isRoomLocked);
+    const toggleRoomLock = useCallback(() => {
+        dispatch(setRoomLocked(!roomLocked));
+        dispatch(hideSheet());
+    }, [ dispatch, roomLocked ]);
 
     const isModerationSupported = useSelector((state: IReduxState) => isAvModerationSupported()(state));
 
@@ -75,6 +82,16 @@ export const ContextMenuMore = () => {
                     size = { 24 }
                     src = { IconRaiseHand } />
                 <Text style = { styles.contextMenuItemText }>{t('participantsPane.actions.lowerAllHands')}</Text>
+            </TouchableOpacity> }
+            { moderator && <TouchableOpacity
+                onPress = { toggleRoomLock }
+                style = { styles.contextMenuItem as ViewStyle }>
+                <Icon
+                    size = { 24 }
+                    src = { roomLocked ? IconSecurityOff : IconSecurityOn } />
+                <Text style = { styles.contextMenuItemText }>
+                    {t(roomLocked ? 'chusoftRoomGuard.unlock' : 'chusoftRoomGuard.lock')}
+                </Text>
             </TouchableOpacity> }
             {isModerationSupported && <>
                 {/* @ts-ignore */}

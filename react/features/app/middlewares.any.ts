@@ -41,6 +41,7 @@ import '../participants-pane/middleware';
 import '../polls/middleware';
 import '../premium-quality/middleware';
 import '../room-guard/middleware';
+import '../speaker-queue/middleware';
 import '../polls-history/middleware';
 import '../reactions/middleware';
 import '../recent-list/middleware';

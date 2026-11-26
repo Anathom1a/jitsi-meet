@@ -35,6 +35,7 @@ import LargeVideo from '../../../large-video/components/LargeVideo.native';
 import { getIsLobbyVisible } from '../../../lobby/functions';
 import { screen } from '../../../mobile/navigation/routes';
 import { isPipEnabled, setPictureInPictureEnabled } from '../../../mobile/picture-in-picture/functions';
+import SpeakerTimer from '../../../speaker-queue/components/native/SpeakerTimer';
 import Captions from '../../../subtitles/components/native/Captions';
 import { isTimeTimerExpiredUnacknowledged } from '../../../time-timer/functions.native';
 import { setToolboxVisible } from '../../../toolbox/actions.native';
@@ -463,6 +464,7 @@ class Conference extends AbstractConference<IProps, State> {
                             ? styles.titleBarSafeViewColor
                             : styles.titleBarSafeViewTransparent) as ViewStyle }>
                     <TitleBar _createOnPress = { this._createOnPress } />
+                    <SpeakerTimer />
                 </SafeAreaView>
                 <SafeAreaView
                     edges = { [ 'bottom', 'left', 'right', !_toolboxVisible && 'top' ].filter(Boolean) as Edge[] }

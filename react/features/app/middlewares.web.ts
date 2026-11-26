@@ -9,7 +9,6 @@ import '../dynamic-branding/middleware';
 import '../e2ee/middleware';
 import '../e2ee-default/middleware';
 import '../company-background/middleware';
-import '../speaker-queue/middleware';
 import '../external-api/middleware';
 import '../keyboard-shortcuts/middleware';
 import '../multi-screen/middleware.web';
