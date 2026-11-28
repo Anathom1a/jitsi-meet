@@ -7,7 +7,7 @@
 # Настройки из chusoft/deploy/web дописываются к стандартным при сборке, поэтому на сервере
 # не нужно класть custom-config.js в каталог конфигурации.
 ARG JITSI_TAG=stable-11509-1
-FROM jitsi/web:${JITSI_TAG}
+FROM ghcr.io/jitsi/web:${JITSI_TAG}
 
 USER root
 
