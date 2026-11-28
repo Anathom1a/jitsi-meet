@@ -384,7 +384,9 @@ module.exports = (_env, argv) => {
                 })
             ],
 
-            performance: getPerformanceHints(perfHintOptions, 3.5 * 1024 * 1024) },
+            // Chusoft: the fork's features (speaker queue, room guard, premium quality, e2ee-default,
+            // company background, webinar and branding hooks) put app.bundle just over upstream's 3.5 MiB.
+            performance: getPerformanceHints(perfHintOptions, 4 * 1024 * 1024) },
         { ...config,
             entry: {
                 'alwaysontop': './react/features/always-on-top/index.tsx'
