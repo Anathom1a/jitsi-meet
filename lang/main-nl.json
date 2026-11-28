@@ -570,7 +570,7 @@
         "token": "token",
         "tokenAuthFailed": "Sorry, u mag niet deelnemen aan dit gesprek.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Ongeldige `aud`-waarde. Het zou `jitsi` moeten zijn.",
+            "audInvalid": "Ongeldige `aud`-waarde. Het zou `chusoft-meet` moeten zijn.",
             "contextNotFound": "Het object `context` ontbreekt aan de lading.",
             "expInvalid": "Ongeldige `exp`-warde.",
             "featureInvalid": "Ongeldige functie: {{feature}}, waarschijnlijk nog niet geïmplementeerd.",
@@ -907,7 +907,7 @@
         "desktopMutedRemotelyTitle": "Uw schermdeling is gestopt door {{participantDisplayName}}",
         "disabledIframe": "Insluiten is alleen bedoeld voor demo-doeleinden, dus deze oproep wordt binnen {{timeout}} minuten verbroken.",
         "disabledIframeSecondaryNative": "Het insluiten van {{domain}} is alleen bedoeld voor demo-doeleinden, dus deze oproep wordt binnen {{timeout}} minuten verbroken.",
-        "disabledIframeSecondaryWeb": "Het insluiten van {{domain}} is alleen bedoeld voor demo-doeleinden, dus deze oproep wordt binnen {{timeout}} minuten verbroken. Gebruik alstublieft <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank>Jitsi as a Service</a> voor productie-insluiting!",
+        "disabledIframeSecondaryWeb": "Het insluiten van {{domain}} is alleen bedoeld voor demo-doeleinden, dus deze oproep wordt binnen {{timeout}} minuten verbroken. Gebruik alstublieft <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank>Chusoft Meet Business</a> voor productie-insluiting!",
         "disconnected": "verbinding verbroken",
         "dismissError": "Voorstellen negeren is mislukt",
         "dismissSuccess": "Voorstellen genegeerd",

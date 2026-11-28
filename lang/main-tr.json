@@ -458,7 +458,7 @@
         "token": "token",
         "tokenAuthFailed": "Üzgünüz, bu görüşmeye katılmanıza izin verilmiyor.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Geçersiz `aud` değeri. 'jitsi' olmalı.",
+            "audInvalid": "Geçersiz `aud` değeri. 'chusoft-meet' olmalı.",
             "contextNotFound": "Yükte `context` nesnesi eksik.",
             "expInvalid": "Geçersiz `exp` değeri.",
             "featureInvalid": "Geçersiz özellik: {{feature}}, büyük olasılıkla henüz uygulanmadı.",

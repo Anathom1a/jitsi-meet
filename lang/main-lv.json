@@ -569,7 +569,7 @@
         "token": "pilnvara",
         "tokenAuthFailed": "Atvainojiet, jums nav atļauts pievienoties šim zvanam.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Nederīga `aud` vērtība. Tai vajadzētu būt `jitsi`.",
+            "audInvalid": "Nederīga `aud` vērtība. Tai vajadzētu būt `chusoft-meet`.",
             "contextNotFound": "Saturā trūkst `context` objekts.",
             "expInvalid": "Nederīga `exp` vērtība.",
             "featureInvalid": "Nederīga funkcionalitāte: {{feature}}, visticamāk, vēl nav ieviesta.",
@@ -906,7 +906,7 @@
         "desktopMutedRemotelyTitle": "Jūsu ekrāna kopīgošanu apturēja {{participantDisplayName}}",
         "disabledIframe": "Iegulšana ir paredzēta tikai demonstrācijas nolūkiem, tāpēc šis zvans tiks atvienots pēc {{timeout}} minūtēm.",
         "disabledIframeSecondaryNative": "Domēna {{domain}} iegulšana ir paredzēta tikai demonstrācijas nolūkiem, tāpēc šis zvans tiks pārtraukts pēc {{timeout}} minūtēm.",
-        "disabledIframeSecondaryWeb": "Domēna {{domain}} iegulšana ir paredzēta tikai demonstrācijas nolūkiem, tāpēc šis zvans tiks pārtraukts pēc {{timeout}} minūtēm. Lūdzu, produkcijas videi izmantojiet <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Jitsi as a Service</a>!",
+        "disabledIframeSecondaryWeb": "Domēna {{domain}} iegulšana ir paredzēta tikai demonstrācijas nolūkiem, tāpēc šis zvans tiks pārtraukts pēc {{timeout}} minūtēm. Lūdzu, produkcijas videi izmantojiet <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Chusoft Meet Business</a>!",
         "disconnected": "savienojums pārtraukts",
         "dismissError": "Neizdevās noraidīt ieteikumus",
         "dismissSuccess": "Ieteikumi noraidīti",

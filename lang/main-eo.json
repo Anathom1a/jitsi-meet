@@ -447,7 +447,7 @@
         "token": "ĵetono",
         "tokenAuthFailed": "Pardonu, vi ne rajtas aliĝi al ĉi-tiu voko.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Nevalida `aud` valoro. Ĝi estu `jitsi`.",
+            "audInvalid": "Nevalida `aud` valoro. Ĝi estu `chusoft-meet`.",
             "contextNotFound": "La `context` objekto mankas de la portaĵo.",
             "expInvalid": "Nevalida `exp` valoro.",
             "featureInvalid": "Nevalida funkcio: {{feature}}, plej verŝajne, ne jam realigita.",

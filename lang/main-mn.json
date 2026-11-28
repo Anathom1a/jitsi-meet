@@ -517,7 +517,7 @@
         "token": "token",
         "tokenAuthFailed": "Уучлаарай, та энд нэвтрэх эрхгүй байна.",
         "tokenAuthFailedReason": {
-            "audInvalid": "`aud` утга буруу. `jitsi` байх ёстой.",
+            "audInvalid": "`aud` утга буруу. `chusoft-meet` байх ёстой.",
             "contextNotFound": "Payload-д `context` объект байхгүй байна.",
             "expInvalid": "`exp` утга буруу.",
             "featureInvalid": "Буруу функц: {{feature}}, одоогоор хэрэгжээгүй байж магад.",
@@ -831,7 +831,7 @@
         "desktopMutedRemotelyTitle": "{{participantDisplayName}} таны дэлгэц хуваалцалтыг зогсоосон",
         "disabledIframe": "Суулгалт нь зөвхөн демо зорилготой, иймд энэ дуудлага {{timeout}} минутын дараа салгагдана.",
         "disabledIframeSecondaryNative": "{{domain}} суулгалт нь зөвхөн демо зорилготой, иймд дуудлага {{timeout}} минутын дараа салгагдана.",
-        "disabledIframeSecondaryWeb": "{{domain}} суулгалт нь зөвхөн демо зорилготой, {{timeout}} минутын дараа салгагдана. Бодит суулгалтын тулд <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Jitsi as a Service</a> ашиглана уу!",
+        "disabledIframeSecondaryWeb": "{{domain}} суулгалт нь зөвхөн демо зорилготой, {{timeout}} минутын дараа салгагдана. Бодит суулгалтын тулд <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Chusoft Meet Business</a> ашиглана уу!",
         "disconnected": "Уулзалтаас гарлаа",
         "displayNotifications": "Мэдэгдлийг харуулах",
         "dontRemindMe": "Дахин сануулахгүй",

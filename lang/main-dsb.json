@@ -57,7 +57,7 @@
     },
     "calendarSync": {
         "addMeetingURL": "link za konferencu pśidaś",
-        "confirmAddLink": "Cośo jitsi-link k tomu terminoju pśidaś?",
+        "confirmAddLink": "Cośo link k tomu terminoju pśidaś?",
         "error": {
             "appConfiguration": "Integracija kalendarja njejo pšawje konfigurěrowana.",
             "generic": "Zmólenje. Pśespytujśo nastajenje kalendarja a wopytajśo se wótnowotki pśizjawiś",
@@ -686,7 +686,7 @@
         "noiseSuppressionDesktopAudioDescription": "Pódušenje šumjenja njamóžo se nałožowaś, gaž computerowy sound se drugim sobu źěli. Nejpjerwjej to deaktiwěrujśo a wopytajśo hyšći raz.",
         "noiseSuppressionFailedTitle": "Pódušenje šumjenja njejo mógło se startowaś.",
         "noiseSuppressionStereoDescription": "Funkcija pódušenja šumjenja njepódpěra tuchylu žeden stereo-zuk.",
-        "oldElectronClientDescription1": "Zda se, až wužywaśo staru wersiju jitsi-meet-clienta. Wóna ga ma znate słabosći. Togodla aktualizěrujśo ju na našu ",
+        "oldElectronClientDescription1": "Zda se, až wužywaśo staru wersiju Chusoft Meet-clienta. Wóna ga ma znate słabosći. Togodla aktualizěrujśo ju na našu ",
         "oldElectronClientDescription2": "aktuelnu wersiju",
         "oldElectronClientDescription3": "!",
         "participantWantsToJoin": "co se wobźěliś na konferency",

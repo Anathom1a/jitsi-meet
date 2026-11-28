@@ -459,7 +459,7 @@
         "token": "geton",
         "tokenAuthFailed": "O planhèm, sètz pas autorizat a rejónher l'apèl.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Valor invalida `aud`. Deu èsser `jitsi`.",
+            "audInvalid": "Valor invalida `aud`. Deu èsser `chusoft-meet`.",
             "contextNotFound": "L'objècte `context` es absent de la carga utila.",
             "expInvalid": "Valor `exp` invalida.",
             "featureInvalid": "Foncionalitat invalida : {{feature}}, probablament pas encara implementada.",

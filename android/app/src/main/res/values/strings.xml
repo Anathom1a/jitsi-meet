@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">Чусофт встреча</string>
-    <string name="restriction_server_url_description">Адрес сервера Чусофт встречи (или другого Jitsi Meet)</string>
+    <string name="restriction_server_url_description">Адрес сервера Чусофт встречи</string>
     <string name="restriction_server_url_title">Адрес сервера</string>
 </resources>

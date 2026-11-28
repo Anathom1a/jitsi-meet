@@ -540,7 +540,7 @@
         "token": "Token",
         "tokenAuthFailed": "Sie sind nicht berechtigt, dieser Konferenz beizutreten.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Ungültiger `aud`-Wert. Erwartet wird `jitsi`.",
+            "audInvalid": "Ungültiger `aud`-Wert. Erwartet wird `chusoft-meet`.",
             "contextNotFound": "Das `context`-Objekt fehlt.",
             "expInvalid": "Ungültiger `exp`-Wert.",
             "featureInvalid": "Ungültiges Feature: {{feature}}, noch nicht implementiert.",
@@ -869,7 +869,7 @@
         "desktopMutedRemotelyTitle": "Ihre Bildschirmfreigabe wurde von {{participantDisplayName}} gestoppt",
         "disabledIframe": "Die Einbettung ist nur für Demo-Zwecke vorgesehen. Diese Konferenz wird in {{timeout}} Minuten beendet.",
         "disabledIframeSecondaryNative": "Die Einbettung von {{domain}} ist nur für Demo-Zwecke vorgesehen. Diese Konferenz wird in {{timeout}} Minuten beendet.",
-        "disabledIframeSecondaryWeb": "Die Einbettung von {{domain}} ist nur für Demo-Zwecke vorgesehen. Diese Konferenz wird in {{timeout}} Minuten beendet. Bitte nutzen Sie <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Jitsi as a Service</a> für produktive Zwecke!",
+        "disabledIframeSecondaryWeb": "Die Einbettung von {{domain}} ist nur für Demo-Zwecke vorgesehen. Diese Konferenz wird in {{timeout}} Minuten beendet. Bitte nutzen Sie <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Chusoft Meet Business</a> für produktive Zwecke!",
         "disconnected": "getrennt",
         "dismissError": "Vorschläge konnten nicht verworfen werden",
         "dismissSuccess": "Vorschläge verworfen",

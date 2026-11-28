@@ -509,7 +509,7 @@
         "token": "ژتون",
         "tokenAuthFailed": "با عرض پوزش، شما اجازهٔ پیوستن به این تماس را ندارید.",
         "tokenAuthFailedReason": {
-            "audInvalid": "مقدار `aud` نامعتبر است. باید `jitsi` باشد.",
+            "audInvalid": "مقدار `aud` نامعتبر است. باید `chusoft-meet` باشد.",
             "contextNotFound": "شیء `context` از payload گم شده است.",
             "expInvalid": "مقدار `exp` نامعتبر است.",
             "featureInvalid": "ویژگی نامعتبر: {{feature}}، احتمالا هنوز پیاده‌سازی نشده است.",
@@ -820,7 +820,7 @@
         "desktopMutedRemotelyTitle": "اشتراک‌گذاری صفحه شما توسط {{participantDisplayName}} متوقف شد",
         "disabledIframe": "جاسازی فقط برای اهداف نمایشی در نظر گرفته شده است؛ بنابراین این تماس در {{timeout}} دقیقهٔ دیگر قطع می‌شود.",
         "disabledIframeSecondaryNative": "جاسازی {{domain}} فقط برای اهداف نمایشی در نظر گرفته شده است؛ بنابراین این تماس در {{timeout}} دقیقهٔ دیگر قطع می‌شود.",
-        "disabledIframeSecondaryWeb": "جاسازی {{domain}} فقط برای اهداف نمایشی در نظر گرفته شده است، بنابراین این تماس در {{timeout}} دقیقه قطع می‌شود. لطفا از <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Jitsi as a Service</a> برای جاسازی در محصول استفاده کنید!",
+        "disabledIframeSecondaryWeb": "جاسازی {{domain}} فقط برای اهداف نمایشی در نظر گرفته شده است، بنابراین این تماس در {{timeout}} دقیقه قطع می‌شود. لطفا از <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Chusoft Meet Business</a> برای جاسازی در محصول استفاده کنید!",
         "disconnected": "قطع‌شده",
         "displayNotifications": "نمایش آگهی‌ها برای",
         "dontRemindMe": "به من یادآوری نکن",

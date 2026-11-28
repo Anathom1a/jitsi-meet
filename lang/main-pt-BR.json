@@ -448,7 +448,7 @@
         "token": "token",
         "tokenAuthFailed": "Desculpe, você não está autorizado a entrar nesta chamada.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Valor `aud` inválido. Deveria ser `jitsi`.",
+            "audInvalid": "Valor `aud` inválido. Deveria ser `chusoft-meet`.",
             "contextNotFound": "O objeto `context` está faltando na carga.",
             "expInvalid": "Valor `exp`inválido.",
             "featureInvalid": "Recurso inválido: {{feature}}, possivelmente ainda não implementado.",

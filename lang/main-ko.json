@@ -458,7 +458,7 @@
         "token": "토큰",
         "tokenAuthFailed": "죄송합니다. 통화에 참여하실 수 없습니다.",
         "tokenAuthFailedReason": {
-            "audInvalid": "잘못된 `aud` 값입니다. `jitsi`여야 합니다.",
+            "audInvalid": "잘못된 `aud` 값입니다. `chusoft-meet`여야 합니다.",
             "contextNotFound": "`context` 객체가 페이로드에 없습니다.",
             "expInvalid": "잘못된 `exp` 값입니다.",
             "featureInvalid": "잘못된 기능: {{feature}}, 아직 구현되지 않았을 수 있습니다.",

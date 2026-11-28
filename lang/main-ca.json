@@ -570,7 +570,7 @@
         "token": "identificador",
         "tokenAuthFailed": "No esteu autoritzat a afegir-vos a aquesta trucada.",
         "tokenAuthFailedReason": {
-            "audInvalid": "El valor «aud» no és vàlid. Hauria de ser «jitsi».",
+            "audInvalid": "El valor «aud» no és vàlid. Hauria de ser «chusoft-meet».",
             "contextNotFound": "Manca l'objecte «context» del payload.",
             "expInvalid": "El valor «exp» no és vàlid.",
             "featureInvalid": "Funció no vàlida: {{feature}}, probablement encara no està implementada.",
@@ -907,7 +907,7 @@
         "desktopMutedRemotelyTitle": "{{participantDisplayName}} ha aturat la compartició de pantalla",
         "disabledIframe": "La incrustació només està destinada a propòsits de demostració, de manera que aquesta crida es desconnectarà d'aquí a {{timeout}} minuts.",
         "disabledIframeSecondaryNative": "Incrustar {{domain}} només està destinat a propòsits de demostració, de manera que aquesta crida es desconnectarà d'aquí a {{timeout}} minuts.",
-        "disabledIframeSecondaryWeb": "Incrustar {{domain}} només està destinat a propòsits de demostració, de manera que aquesta crida es desconnectarà d'aquí en {{timeout}} minuts. Useu <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Jitsi com a servei</a> per a la incrustació en producció!",
+        "disabledIframeSecondaryWeb": "Incrustar {{domain}} només està destinat a propòsits de demostració, de manera que aquesta crida es desconnectarà d'aquí en {{timeout}} minuts. Useu <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Chusoft Meet com a servei</a> per a la incrustació en producció!",
         "disconnected": "desconnectat",
         "dismissError": "Ha fallat en descartar els suggeriments",
         "dismissSuccess": "Suggeriments descartats",

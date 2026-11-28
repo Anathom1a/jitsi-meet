@@ -540,7 +540,7 @@
         "token": "टोकन",
         "tokenAuthFailed": "क्षमा करें, आपको इस कॉल में शामिल होने की अनुमति नहीं है।",
         "tokenAuthFailedReason": {
-            "audInvalid": "अमान्य `aud` मान। यह `jitsi` होना चाहिए।",
+            "audInvalid": "अमान्य `aud` मान। यह `chusoft-meet` होना चाहिए।",
             "contextNotFound": "payload में `context` ऑब्जेक्ट नहीं मिला।",
             "expInvalid": "अमान्य `exp` मान।",
             "featureInvalid": "अमान्य फ़ीचर: {{feature}}, संभवतः अभी तक लागू नहीं किया गया।",
@@ -871,7 +871,7 @@
         "desktopMutedRemotelyTitle": "आपकी स्क्रीन शेयरिंग {{participantDisplayName}} द्वारा बंद कर दी गई है",
         "disabledIframe": "एम्बेडिंग केवल डेमो उद्देश्यों के लिए है, इसलिए यह कॉल {{timeout}} मिनट में डिस्कनेक्ट हो जाएगी।",
         "disabledIframeSecondaryNative": "{{domain}} एम्बेड करना केवल डेमो उद्देश्यों के लिए है, इसलिए यह कॉल {{timeout}} मिनट में डिस्कनेक्ट हो जाएगी।",
-        "disabledIframeSecondaryWeb": "{{domain}} एम्बेड करना केवल डेमो उद्देश्यों के लिए है, इसलिए यह कॉल {{timeout}} मिनट में डिस्कनेक्ट हो जाएगी। उत्पादन एम्बेडिंग के लिए कृपया <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Jitsi as a Service</a> का उपयोग करें!",
+        "disabledIframeSecondaryWeb": "{{domain}} एम्बेड करना केवल डेमो उद्देश्यों के लिए है, इसलिए यह कॉल {{timeout}} मिनट में डिस्कनेक्ट हो जाएगी। उत्पादन एम्बेडिंग के लिए कृपया <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Chusoft Meet Business</a> का उपयोग करें!",
         "disconnected": "डिस्कनेक्ट",
         "dismissError": "सुझाव खारिज करने में विफल",
         "dismissSuccess": "सुझाव खारिज कर दिए गए",

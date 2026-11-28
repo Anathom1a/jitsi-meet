@@ -512,7 +512,7 @@
         "token": "koodi",
         "tokenAuthFailed": "Valitettavasti et saa osallistua tähän puheluun.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Virheellinen `aud`-arvo. Sen pitäisi olla `jitsi`.",
+            "audInvalid": "Virheellinen `aud`-arvo. Sen pitäisi olla `chusoft-meet`.",
             "contextNotFound": "`context`-objekti puuttuu hyötykuormasta.",
             "expInvalid": "Virheellinen `exp`-arvo.",
             "featureInvalid": "Virheellinen ominaisuus: {{feature}}, todennäköisesti ei vielä toteutettu.",
@@ -824,7 +824,7 @@
         "desktopMutedRemotelyTitle": "Näytönjako on pysäytetty käyttäjän {{participantDisplayName}} toimesta",
         "disabledIframe": "Upottaminen on tarkoitettu vain demo-käyttöön, joten tämä puhelu katkeaa {{timeout}} minuutin kuluttua.",
         "disabledIframeSecondaryNative": "Domeenin {{domain}} upottaminen on tarkoitettu vain demo-käyttöön, joten tämä puhelu katkeaa {{timeout}} minuutin kuluttua.",
-        "disabledIframeSecondaryWeb": "Domeenin {{domain}} upottaminen on tarkoitettu vain demo-käyttöön, joten tämä puhelu katkeaa {{timeout}} minuutin kuluttua. Käytä <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Jitsi as a Service</a> -palvelua tuotantokäyttöön!",
+        "disabledIframeSecondaryWeb": "Domeenin {{domain}} upottaminen on tarkoitettu vain demo-käyttöön, joten tämä puhelu katkeaa {{timeout}} minuutin kuluttua. Käytä <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Chusoft Meet Business</a> -palvelua tuotantokäyttöön!",
         "disconnected": "ei yhteyttä",
         "displayNotifications": "Näytä ilmoitukset",
         "dontRemindMe": "Älä muistuta minua",

@@ -497,7 +497,7 @@
         "token": "токен",
         "tokenAuthFailed": "Извините, вам не разрешено присоединиться к этому сеансу связи.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Недопустимое значение `aud`. Должно быть `jitsi`.",
+            "audInvalid": "Недопустимое значение `aud`. Должно быть `chusoft-meet`.",
             "contextNotFound": "Объект `context` отсутствует в объекте `payload`.",
             "expInvalid": "Недопустимое значение `exp`.",
             "featureInvalid": "Недопустимая функция: {{feature}}, скорее всего, еще не реализована.",

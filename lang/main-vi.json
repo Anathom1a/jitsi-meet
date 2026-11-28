@@ -452,7 +452,7 @@
         "token": "mã thông báo",
         "tokenAuthFailed": "Rất tiếc, bạn không được phép tham gia cuộc gọi này.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Giá trị `aud` không hợp lệ. Nó nên là `jitsi`.",
+            "audInvalid": "Giá trị `aud` không hợp lệ. Nó nên là `chusoft-meet`.",
             "contextNotFound": "Đối tượng `context` bị thiếu trong dữ liệu đầu vào.",
             "expInvalid": "Giá trị `exp` không hợp lệ.",
             "featureInvalid": "Tính năng không hợp lệ: {{feature}}, có khả năng chưa được triển khai.",

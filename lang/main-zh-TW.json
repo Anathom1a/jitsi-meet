@@ -501,7 +501,7 @@
         "token": "token",
         "tokenAuthFailed": "抱歉，您未被允許加入這個通話。",
         "tokenAuthFailedReason": {
-            "audInvalid": "無效的`aud`值，應為`jitsi`。",
+            "audInvalid": "無效的`aud`值，應為`chusoft-meet`。",
             "contextNotFound": "`context` 未在負載中找到。",
             "expInvalid": "無效的`exp`值。",
             "featureInvalid": "無效的功能：{{feature}}，可能尚未實現。",
@@ -812,7 +812,7 @@
         "desktopMutedRemotelyTitle": "您的螢幕分享已被{{participantDisplayName}}停止",
         "disabledIframe": "嵌入僅供示範使用，此通話將於 {{timeout}} 分鐘後中斷連線。",
         "disabledIframeSecondaryNative": "嵌入 {{domain}} 僅供示範，此通話將於 {{timeout}} 分鐘後中斷。",
-        "disabledIframeSecondaryWeb": "嵌入 {{domain}} 僅供示範，此通話將於 {{timeout}} 分鐘後中斷，請使用 <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Jitsi 服務</a> 來進行正式嵌入！",
+        "disabledIframeSecondaryWeb": "嵌入 {{domain}} 僅供示範，此通話將於 {{timeout}} 分鐘後中斷，請使用 <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Chusoft Meet 服務</a> 來進行正式嵌入！",
         "disconnected": "已經中斷連線",
         "displayNotifications": "顯示通知給",
         "dontRemindMe": "不要再提醒我",

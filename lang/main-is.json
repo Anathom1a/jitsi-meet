@@ -448,7 +448,7 @@
         "token": "teikn",
         "tokenAuthFailed": "Því miður, þú hefur ekki heimild til að taka þátt í þessu samtali.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Ógilt `aud` gildi. Það ætti að vera `jitsi`.",
+            "audInvalid": "Ógilt `aud` gildi. Það ætti að vera `chusoft-meet`.",
             "contextNotFound": "Hlutinn `context` vantar úr sendingunni.",
             "expInvalid": "Ógilt `exp` gildi.",
             "featureInvalid": "Ógildur eiginleiki: {{feature}}, líklegast ekki útfært ennþá.",

@@ -459,7 +459,7 @@
         "token": "token",
         "tokenAuthFailed": "Beklager, du har ikke tillatelse til å bli med i denne samtalen.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Ugyldig `aud`-verdi. Den skal være `jitsi`.",
+            "audInvalid": "Ugyldig `aud`-verdi. Den skal være `chusoft-meet`.",
             "contextNotFound": "`context`-objektet mangler i nyttelasten.",
             "expInvalid": "Ugyldig `exp`-verdi.",
             "featureInvalid": "Ugyldig funksjon: {{feature}}, sannsynligvis ikke implementert ennå.",

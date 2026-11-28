@@ -509,7 +509,7 @@
         "token": "token",
         "tokenAuthFailed": "Beklager, du har ikke lov til at deltage i dette møde.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Ugyldig 'aud' værdi. Bør være 'jitsi'.",
+            "audInvalid": "Ugyldig 'aud' værdi. Bør være 'chusoft-meet'.",
             "contextNotFound": "'context' objektet mangler fra payloadet.",
             "expInvalid": "Ugyldig 'exp' værdi.",
             "featureInvalid": "Ugyldig feature: {{feature}}, mangler sandsynligvis at blive implementeret.",
@@ -820,7 +820,7 @@
         "desktopMutedRemotelyTitle": "Din skærmdeling er blevet afbrudt af {{participantDisplayName}}",
         "disabledIframe": "Embedding er kun for demo formål, så dette opkald vil afslutte om {{timeout}} minutter.",
         "disabledIframeSecondaryNative": "Indlejring af {{domain}} er kun ment til demo formål, dette møde bliver defor termineret om {{timeout}} minutter.",
-        "disabledIframeSecondaryWeb": "Indlejring af {{domain}} er kun ment til demo formål, dette møde bliver defor termineret om {{timeout}} minutter. Benyt venligst <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Jitsi as a Service</a> til produktionsindlejring!",
+        "disabledIframeSecondaryWeb": "Indlejring af {{domain}} er kun ment til demo formål, dette møde bliver defor termineret om {{timeout}} minutter. Benyt venligst <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Chusoft Meet Business</a> til produktionsindlejring!",
         "disconnected": "frakoblet",
         "displayNotifications": "Vis notifikationer for",
         "dontRemindMe": "Mind mig ikke om",

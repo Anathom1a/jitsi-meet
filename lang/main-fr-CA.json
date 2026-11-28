@@ -498,7 +498,7 @@
         "token": "jeton",
         "tokenAuthFailed": "Désolé, vous n'avez pas la permission de rejoindre cet appel.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Valeur `aud` invalide. Cela doit être `jitsi`.",
+            "audInvalid": "Valeur `aud` invalide. Cela doit être `chusoft-meet`.",
             "contextNotFound": "L'objet `context` est absent du payload.",
             "expInvalid": "Valeur `exp` invalide.",
             "featureInvalid": "Fonctionnalité invalide: {{feature}}, probablement pas encore implémentée.",
@@ -806,7 +806,7 @@
         "desktopMutedRemotelyTitle": "Votre partage d'écran a été arrêté par {{participantDisplayName}}",
         "disabledIframe": "L'intégration Iframe est uniquement destinée à des démos, cet appel se terminera dans {{timeout}} minutes.",
         "disabledIframeSecondaryNative": "L'intégration de {{domain}} est uniquement destinée aux fins de démonstration, cet appel se terminera dans {{timeout}} minutes.",
-        "disabledIframeSecondaryWeb": "L'intégration de {{domain}} est uniquement destinée aux fins de démonstration, cet appel se terminera dans {{timeout}} minutes. Veuillez utiliser <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Jitsi as a Service</a> pour l'intégration en production !",
+        "disabledIframeSecondaryWeb": "L'intégration de {{domain}} est uniquement destinée aux fins de démonstration, cet appel se terminera dans {{timeout}} minutes. Veuillez utiliser <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Chusoft Meet Business</a> pour l'intégration en production !",
         "disconnected": "déconnecté",
         "displayNotifications": "Afficher les notifications pour",
         "dontRemindMe": "Ne pas me le rappeler",

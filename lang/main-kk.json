@@ -509,7 +509,7 @@
         "token": "токен",
         "tokenAuthFailed": "Кешіріңіз, сізге бұл қоңырауға қосылуға рұқсат жоқ.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Жарамсыз `aud` мәні. Ол `jitsi` болуы керек.",
+            "audInvalid": "Жарамсыз `aud` мәні. Ол `chusoft-meet` болуы керек.",
             "contextNotFound": "`context` объектісі жүктемеде жоқ.",
             "expInvalid": "Жарамсыз `exp` мәні.",
             "featureInvalid": "Жарамсыз мүмкіндік: {{feature}}, әлі іске асырылмаған болуы мүмкін.",
@@ -820,7 +820,7 @@
         "desktopMutedRemotelyTitle": "Экран бөлісуіңізді {{participantDisplayName}} тоқтатты",
         "disabledIframe": "Ендіру тек демо мақсаттарға арналған, сондықтан бұл қоңырау {{timeout}} минуттан кейін ажыратылады.",
         "disabledIframeSecondaryNative": "{{domain}} ендіру тек демо мақсаттарға арналған, сондықтан бұл қоңырау {{timeout}} минуттан кейін ажыратылады.",
-        "disabledIframeSecondaryWeb": "{{domain}} ендіру тек демо мақсаттарға арналған, сондықтан бұл қоңырау {{timeout}} минуттан кейін ажыратылады. Өндірістік ендіру үшін <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Jitsi as a Service</a> пайдаланыңыз!",
+        "disabledIframeSecondaryWeb": "{{domain}} ендіру тек демо мақсаттарға арналған, сондықтан бұл қоңырау {{timeout}} минуттан кейін ажыратылады. Өндірістік ендіру үшін <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Chusoft Meet Business</a> пайдаланыңыз!",
         "disconnected": "ажыратылды",
         "displayNotifications": "Хабарландыруларды көрсету",
         "dontRemindMe": "Маған еске салмау",

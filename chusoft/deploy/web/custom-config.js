@@ -71,3 +71,28 @@ if (config.whiteboard && config.whiteboard.enabled) {
     config.whiteboard.userLimit = 25;
     config.whiteboard.limitUrl = 'https://chusoft.ru/meet/help/doska';
 }
+
+// Ссылки «открыть в приложении» выключены (deeplinking.disabled выше), но если их включат,
+// показывать надо наше приложение, а не стандартное приложение Jitsi.
+config.deeplinking = Object.assign(config.deeplinking || {}, {
+    android: {
+        appName: 'Чусофт встреча',
+        appScheme: 'ru.chusoft.vstrecha',
+        appPackage: 'ru.chusoft.vstrecha',
+        downloadLink: 'https://chusoft.ru/vstrecha'
+    },
+    ios: {
+        appName: 'Чусофт встреча',
+        appScheme: 'ru.chusoft.vstrecha',
+        downloadLink: 'https://chusoft.ru/vstrecha'
+    },
+    desktop: {
+        appName: 'Чусофт встреча',
+        appScheme: 'ru.chusoft.vstrecha',
+        download: {
+            windows: 'https://chusoft.ru/vstrecha',
+            macos: 'https://chusoft.ru/vstrecha',
+            linux: 'https://chusoft.ru/vstrecha'
+        }
+    }
+});

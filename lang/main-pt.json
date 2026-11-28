@@ -540,7 +540,7 @@
         "token": "token",
         "tokenAuthFailed": "Desculpe, não está autorizado a juntar-se a esta chamada.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Valor `aud` inválido. Deveria ser `jitsi`.",
+            "audInvalid": "Valor `aud` inválido. Deveria ser `chusoft-meet`.",
             "contextNotFound": "O objeto `context` está em falta na carga útil.",
             "expInvalid": "Valor `exp` inválido.",
             "featureInvalid": "Funcionalidade inválida: {{feature}}, muito provavelmente ainda não implementada.",
@@ -869,7 +869,7 @@
         "desktopMutedRemotelyTitle": "A partilha do seu ecrã foi interrompida por {{participantDisplayName}}",
         "disabledIframe": "A incorporação destina-se apenas a fins de demonstração, pelo que esta chamada será desligada em {{timeout}} minutos.",
         "disabledIframeSecondaryNative": "A incorporação de {{domain}} destina-se apenas a fins de demonstração, pelo que esta chamada será desligada em {{timeout}} minutos.",
-        "disabledIframeSecondaryWeb": "A incorporação de {{domain}} destina-se apenas a fins de demonstração, pelo que esta chamada será desligada em {{timeout}} minutos. Utilize <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Jitsi as a Service</a> para incorporação em produção!",
+        "disabledIframeSecondaryWeb": "A incorporação de {{domain}} destina-se apenas a fins de demonstração, pelo que esta chamada será desligada em {{timeout}} minutos. Utilize <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Chusoft Meet Business</a> para incorporação em produção!",
         "disconnected": "desconectado",
         "dismissError": "Não foi possível ignorar as sugestões",
         "dismissSuccess": "Sugestões ignoradas",

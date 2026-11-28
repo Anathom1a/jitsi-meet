@@ -498,7 +498,7 @@
         "token": "còdighe",
         "tokenAuthFailed": "No tenes permissu pro intrare in custa mutida.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Valore `aud` non vàlidu. Diat dèpere èssere `jitsi`.",
+            "audInvalid": "Valore `aud` non vàlidu. Diat dèpere èssere `chusoft-meet`.",
             "contextNotFound": "Ammancat s'ogetu `context` de su payload.",
             "expInvalid": "Valore `exp` non vàlidu.",
             "featureInvalid": "Funtzionalidade non vàlida: {{feature}}. Est probàbile chi non siat istada ancora implementada.",
@@ -805,7 +805,7 @@
         "desktopMutedRemotelyTitle": "{{participantDisplayName}} at firmadu sa cumpartzidura de ischermu",
         "disabledIframe": "S'integratzione serbit isceti a propòsitos de dimustratzione. Custa mutida s'at a disconnètere de immoe a {{timeout}} minutos.",
         "disabledIframeSecondaryNative": "S'integratzione de {{domain}} serbit isceti a propòsitos de dimustratzione. Custa mutida s'at a disconnètere de immoe a {{timeout}} minutos.",
-        "disabledIframeSecondaryWeb": "S'integratzione de {{domain}} serbit isceti a propòsitos de dimustratzione. Custa mutida s'at a disconnètere de immoe a {{timeout}} minutos. Imprea <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Jitsi as a Service</a> pro s'integratzione in produtzione.",
+        "disabledIframeSecondaryWeb": "S'integratzione de {{domain}} serbit isceti a propòsitos de dimustratzione. Custa mutida s'at a disconnètere de immoe a {{timeout}} minutos. Imprea <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Chusoft Meet Business</a> pro s'integratzione in produtzione.",
         "disconnected": "disconnètidu",
         "displayNotifications": "Ammustra is notìficas pro",
         "dontRemindMe": "Non mi ddu regordes prus",

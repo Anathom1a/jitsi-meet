@@ -455,7 +455,7 @@
         "token": "token",
         "tokenAuthFailed": "Maaf, Anda tidak diizinkan untuk bergabung dengan panggilan ini.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Nilai `aud` tidak valid. Harus `jitsi`.",
+            "audInvalid": "Nilai `aud` tidak valid. Harus `chusoft-meet`.",
             "contextNotFound": "Objek `context` hilang dari muatan.",
             "expInvalid": "Nilai `exp` tidak valid.",
             "featureInvalid": "Fitur tidak valid: {{feature}}, kemungkinan besar belum diimplementasikan.",

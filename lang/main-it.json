@@ -517,7 +517,7 @@
         "token": "token",
         "tokenAuthFailed": "Non sei autorizzato a partecipare a questa chiamata.",
         "tokenAuthFailedReason": {
-            "audInvalid": "Valore `aud` non valido. Dovrebbe essere `jitsi`.",
+            "audInvalid": "Valore `aud` non valido. Dovrebbe essere `chusoft-meet`.",
             "contextNotFound": "Oggetto `context` non trovato nel payload.",
             "expInvalid": "Valore `exp` non valido.",
             "featureInvalid": "Funzionalità non valida: {{feature}}, probabilmente non è stata ancora implementata.",
@@ -831,7 +831,7 @@
         "desktopMutedRemotelyTitle": "La tua condivisione dello schermo è stata interrotta da {{participantDisplayName}}",
         "disabledIframe": "L'incorporamento serve solo come dimostrazione, quindi questa chiamata si disconnetterà tra {{timeout}} minuti.",
         "disabledIframeSecondaryNative": "L'incorporamento {{domain}} serve solo come dimostrazione, quindi questa chiamata si disconnetterà tra {{timeout}} minuti.",
-        "disabledIframeSecondaryWeb": "L'incorporamento {{domain}} serve solo come dimostrazione, quindi questa chiamata si disconnetterà tra {{timeout}} minuti. Si prega di usare <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Jitsi as a Service</a> per la produzione di riunioni incorporate!",
+        "disabledIframeSecondaryWeb": "L'incorporamento {{domain}} serve solo come dimostrazione, quindi questa chiamata si disconnetterà tra {{timeout}} minuti. Si prega di usare <a href='{{jaasDomain}}' rel='noopener noreferrer' target='_blank'>Chusoft Meet Business</a> per la produzione di riunioni incorporate!",
         "disconnected": "disconnesso",
         "displayNotifications": "Mostra le notifiche per",
         "dontRemindMe": "Non chiederlo più",
