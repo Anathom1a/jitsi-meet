@@ -43,7 +43,8 @@ jobs:
         run: |
           ctx=chusoft/docker/ctx
           mkdir -p "$ctx/web"
-          cp jitsi-meet.tar.bz2 "$ctx/"
+          # В базовом образе jitsi/web нет bzip2: распаковываем здесь.
+          tar xjf jitsi-meet.tar.bz2 -C "$ctx"
           cp chusoft/deploy/web/custom-config.js chusoft/deploy/web/custom-interface_config.js "$ctx/web/"
           cp chusoft/branding/branding.json "$ctx/branding.json"
           cp -r chusoft/deploy/prosody-plugins-custom "$ctx/prosody-plugins-custom"
