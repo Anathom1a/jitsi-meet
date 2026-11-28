@@ -128,3 +128,6 @@ test-results
 # Чусофт встреча: ключ публикации Android
 android/keystore.properties
 *.jks
+
+# Chusoft: контекст сборки образов (.github/workflows/chusoft-images.yml)
+/chusoft/docker/ctx/

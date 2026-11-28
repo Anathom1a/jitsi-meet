@@ -1,0 +1,77 @@
+# Образы Чусофт встречи для сервера (remit-platform, server/docker-compose.yml):
+#   ghcr.io/<владелец>/chusoft-meet-web      — сайт Jitsi из ветки chusoft
+#   ghcr.io/<владелец>/chusoft-meet-prosody  — Prosody с модулями chusoft/deploy/prosody-plugins-custom
+# Теги: latest и короткий хеш коммита. Сборке сайта нужно ~10 ГБ памяти — поэтому здесь, а не на сервере.
+name: Chusoft images
+
+on:
+  push:
+    branches: [chusoft]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  JITSI_TAG: stable-11509-1
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 #v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Имена образов
+        id: names
+        run: |
+          owner="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          echo "web=ghcr.io/${owner}/chusoft-meet-web" >> "$GITHUB_OUTPUT"
+          echo "prosody=ghcr.io/${owner}/chusoft-meet-prosody" >> "$GITHUB_OUTPUT"
+          echo "sha=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+
+      - name: Сборка сайта
+        run: |
+          npm ci
+          make source-package
+
+      - name: Контекст сборки
+        run: |
+          ctx=chusoft/docker/ctx
+          mkdir -p "$ctx/web"
+          cp jitsi-meet.tar.bz2 "$ctx/"
+          cp chusoft/deploy/web/custom-config.js chusoft/deploy/web/custom-interface_config.js "$ctx/web/"
+          cp chusoft/branding/branding.json "$ctx/branding.json"
+          cp -r chusoft/deploy/prosody-plugins-custom "$ctx/prosody-plugins-custom"
+
+      - name: Вход в ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Образ web
+        run: |
+          docker build -f chusoft/docker/web.Dockerfile --build-arg JITSI_TAG="$JITSI_TAG" \
+            -t "${{ steps.names.outputs.web }}:latest" -t "${{ steps.names.outputs.web }}:${{ steps.names.outputs.sha }}" \
+            chusoft/docker/ctx
+          docker push --all-tags "${{ steps.names.outputs.web }}"
+
+      - name: Образ prosody
+        run: |
+          docker build -f chusoft/docker/prosody.Dockerfile --build-arg JITSI_TAG="$JITSI_TAG" \
+            -t "${{ steps.names.outputs.prosody }}:latest" -t "${{ steps.names.outputs.prosody }}:${{ steps.names.outputs.sha }}" \
+            chusoft/docker/ctx
+          docker push --all-tags "${{ steps.names.outputs.prosody }}"
+
+      - name: Итог
+        run: |
+          {
+            echo "### Образы"
+            echo "- \`${{ steps.names.outputs.web }}:${{ steps.names.outputs.sha }}\`"
+            echo "- \`${{ steps.names.outputs.prosody }}:${{ steps.names.outputs.sha }}\`"
+            echo
+            echo "Первый раз: сделайте пакеты публичными (GitHub → Packages → Package settings → Change visibility),"
+            echo "иначе сервер не скачает их без входа в ghcr.io."
+          } >> "$GITHUB_STEP_SUMMARY"
