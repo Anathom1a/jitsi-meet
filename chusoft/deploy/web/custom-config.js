@@ -2,12 +2,13 @@
 // Чусофт встреча: дополнения к config.js, которые docker-jitsi-meet
 // подключает из ${CONFIG}/web/custom-config.js поверх сгенерированного конфига.
 
-// Брендинг (цвета, логотип) без изменения кода.
-// Кабинет Встречи переехал в общий кабинет chusoft.ru (remit-platform, раздел /kabinet/vstrecha).
-// Брендинг компании по имени комнаты (brandingDataUrl → https://chusoft.ru/api/v1/meet/branding)
-// включится, когда его перенесут туда (этап 2). Пока везде статичный брендинг Чусофт встречи,
-// файл chusoft/branding/branding.json встроен в веб-образ (chusoft/docker/web.Dockerfile).
-config.dynamicBrandingUrl = '/static/chusoft-branding.json';
+// Брендинг (цвета, логотип, фон, фирменный виртуальный фон) без изменения кода.
+// Jitsi запрашивает его с параметром ?conferenceFqn=<комната>. Адрес — на этом же домене:
+// nginx сервера chusoft.ru пересылает /chusoft-branding в кабинет (remit-platform,
+// /api/v1/meet/branding), а картинки — по /chusoft-files/. Свой домен нужен, чтобы
+// фирменный фон камеры загружался без CORS. Кабинет отвечает брендингом компании владельца
+// комнаты на тарифе «Бизнес» или стандартным брендингом Чусофт встречи.
+config.brandingDataUrl = '/chusoft-branding';
 
 // Кнопки записи, трансляций и транскрипции видят только те, кому их разрешает
 // JWT (context.features), то есть платные тарифы.
